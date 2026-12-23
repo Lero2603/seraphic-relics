@@ -41,3 +41,6 @@ replay_*.log
 
 # template archive
 lifestealer-template-1.21.11.zip
+
+# downloaded CI artifacts
+ci-artifacts/
