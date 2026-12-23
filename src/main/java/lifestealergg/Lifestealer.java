@@ -22,11 +22,11 @@ public class Lifestealer implements ModInitializer {
 
 	public static final ResourceKey<Item> LIFESTEALER_KEY = ResourceKey.create(Registries.ITEM, id("lifestealer"));
 
-	// Same stats as vanilla netherite sword: ToolMaterial.NETHERITE, +3 damage, -2.4 speed, fire resistant.
+	// Netherite sword stats with +1 attack damage (9 instead of 8), -2.4 speed, fire resistant.
 	public static final Item LIFESTEALER = Registry.register(BuiltInRegistries.ITEM, LIFESTEALER_KEY,
 			new LifestealerItem(new Item.Properties()
 					.setId(LIFESTEALER_KEY)
-					.sword(ToolMaterial.NETHERITE, 3.0F, -2.4F)
+					.sword(ToolMaterial.NETHERITE, 4.0F, -2.4F)
 					.fireResistant()
 					.rarity(Rarity.EPIC)));
 
@@ -36,6 +36,7 @@ public class Lifestealer implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		HeartManager.init();
+		HeadDrops.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
 				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER));
 		LOGGER.info("Lifestealer loaded");

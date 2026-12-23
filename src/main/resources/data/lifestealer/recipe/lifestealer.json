@@ -4,14 +4,14 @@
   "pattern": [
     "INI",
     "TST",
-    "GHG"
+    "PHP"
   ],
   "key": {
     "I": "minecraft:netherite_ingot",
     "N": "minecraft:nether_star",
     "T": "minecraft:totem_of_undying",
     "S": "minecraft:netherite_sword",
-    "G": "minecraft:enchanted_golden_apple",
+    "P": "minecraft:player_head",
     "H": "minecraft:heart_of_the_sea"
   },
   "result": {
