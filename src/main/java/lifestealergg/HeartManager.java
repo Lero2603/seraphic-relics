@@ -28,7 +28,7 @@ public final class HeartManager {
 
 	private static final Identifier MODIFIER_ID = Lifestealer.id("stolen_hearts");
 	public static final int MIN_BONUS = -9; // a player always keeps at least 1 heart
-	public static final int MAX_BONUS = 20; // up to 30 hearts in total
+	public static final int MAX_BONUS = 10; // up to 20 hearts in total
 
 	private HeartManager() {
 	}
@@ -93,11 +93,16 @@ public final class HeartManager {
 	}
 
 	public static int getBonus(ServerPlayer player) {
-		return player.getAttachedOrCreate(BONUS_HEARTS);
+		// Clamped because older versions of the mod allowed more hearts.
+		return clamp(player.getAttachedOrCreate(BONUS_HEARTS));
+	}
+
+	private static int clamp(int bonus) {
+		return Math.max(MIN_BONUS, Math.min(MAX_BONUS, bonus));
 	}
 
 	public static void setBonus(ServerPlayer player, int bonus) {
-		player.setAttached(BONUS_HEARTS, Math.max(MIN_BONUS, Math.min(MAX_BONUS, bonus)));
+		player.setAttached(BONUS_HEARTS, clamp(bonus));
 		apply(player);
 	}
 
