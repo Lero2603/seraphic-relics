@@ -1,6 +1,13 @@
 {
   "item.lifestealer.lifestealer": "Lifestealer",
   "item.lifestealer.lifestealer.desc": "Убийство игрока крадёт одно его сердце",
+  "item.lifestealer.golden_reaper": "Золотой жнец",
+  "item.lifestealer.golden_reaper.desc": "Каждое убийство игрока повышает остроту (максимум %s)",
+  "item.lifestealer.golden_reaper.desc2": "При смене владельца теряет все зачарования",
+  "message.golden_reaper.crafted": "%s выковал меч «Золотой жнец»! Больше его скрафтить нельзя.",
+  "message.golden_reaper.already_crafted": "«Золотой жнец» уже выкован другим игроком.",
+  "message.golden_reaper.sharpened": "«Золотой жнец» стал острее: острота %s из %s",
+  "message.golden_reaper.new_owner": "У «Золотого жнеца» новый владелец: острота и зачарования сброшены.",
   "message.lifestealer.crafted": "%s выковал Lifestealer! Больше его скрафтить нельзя.",
   "message.lifestealer.someone": "Кто-то",
   "message.lifestealer.already_crafted": "Lifestealer уже выкован другим игроком.",
@@ -8,6 +15,6 @@
   "message.lifestealer.lost": "%s украл одно ваше сердце!",
   "message.lifestealer.no_heart": "У %s не осталось сердец для кражи.",
   "message.lifestealer.max": "У вас уже максимум сердец; сердце %s потеряно.",
-  "commands.lifestealer.reset_craft": "Lifestealer снова можно скрафтить.",
+  "commands.lifestealer.reset_craft": "%s снова можно скрафтить.",
   "commands.lifestealer.hearts": "Теперь у %s %s сердец."
 }

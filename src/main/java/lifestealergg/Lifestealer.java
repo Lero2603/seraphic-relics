@@ -23,10 +23,20 @@ public class Lifestealer implements ModInitializer {
 	public static final ResourceKey<Item> LIFESTEALER_KEY = ResourceKey.create(Registries.ITEM, id("lifestealer"));
 
 	// Netherite sword stats with +1 attack damage (9 instead of 8), -2.4 speed, fire resistant.
-	public static final Item LIFESTEALER = Registry.register(BuiltInRegistries.ITEM, LIFESTEALER_KEY,
+	public static final UniqueSwordItem LIFESTEALER = Registry.register(BuiltInRegistries.ITEM, LIFESTEALER_KEY,
 			new LifestealerItem(new Item.Properties()
 					.setId(LIFESTEALER_KEY)
 					.sword(ToolMaterial.NETHERITE, 4.0F, -2.4F)
+					.fireResistant()
+					.rarity(Rarity.EPIC)));
+
+	public static final ResourceKey<Item> GOLDEN_REAPER_KEY = ResourceKey.create(Registries.ITEM, id("golden_reaper"));
+
+	// Exactly the netherite sword stats: 8 attack damage, -2.4 speed, fire resistant.
+	public static final UniqueSwordItem GOLDEN_REAPER = Registry.register(BuiltInRegistries.ITEM, GOLDEN_REAPER_KEY,
+			new GoldenReaperItem(new Item.Properties()
+					.setId(GOLDEN_REAPER_KEY)
+					.sword(ToolMaterial.NETHERITE, 3.0F, -2.4F)
 					.fireResistant()
 					.rarity(Rarity.EPIC)));
 
@@ -37,8 +47,9 @@ public class Lifestealer implements ModInitializer {
 	public void onInitialize() {
 		HeartManager.init();
 		HeadDrops.init();
+		GoldenReaperItem.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
-				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER));
+				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER));
 		LOGGER.info("Lifestealer loaded");
 	}
 

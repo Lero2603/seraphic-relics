@@ -1,6 +1,13 @@
 {
   "item.lifestealer.lifestealer": "Lifestealer",
   "item.lifestealer.lifestealer.desc": "Killing a player steals one of their hearts",
+  "item.lifestealer.golden_reaper": "Golden Reaper",
+  "item.lifestealer.golden_reaper.desc": "Every player kill adds a level of Sharpness (up to %s)",
+  "item.lifestealer.golden_reaper.desc2": "Loses all enchantments when it changes hands",
+  "message.golden_reaper.crafted": "%s has forged the Golden Reaper! It can never be crafted again.",
+  "message.golden_reaper.already_crafted": "The Golden Reaper has already been forged by someone else.",
+  "message.golden_reaper.sharpened": "The Golden Reaper grows sharper: Sharpness %s of %s",
+  "message.golden_reaper.new_owner": "The Golden Reaper has a new owner: its Sharpness and enchantments are gone.",
   "message.lifestealer.crafted": "%s has forged the Lifestealer! It can never be crafted again.",
   "message.lifestealer.someone": "Someone",
   "message.lifestealer.already_crafted": "The Lifestealer has already been forged by someone else.",
@@ -8,6 +15,6 @@
   "message.lifestealer.lost": "%s stole one of your hearts!",
   "message.lifestealer.no_heart": "%s has no hearts left to steal.",
   "message.lifestealer.max": "You already have the maximum number of hearts; %s's heart was lost.",
-  "commands.lifestealer.reset_craft": "The Lifestealer can be crafted again.",
+  "commands.lifestealer.reset_craft": "%s can be crafted again.",
   "commands.lifestealer.hearts": "%s now has %s hearts."
 }

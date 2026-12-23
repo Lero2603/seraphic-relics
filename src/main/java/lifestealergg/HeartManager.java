@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.network.chat.Component;
@@ -47,11 +48,10 @@ public final class HeartManager {
 		CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
 				Commands.literal("lifestealer")
 						.requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-						.then(Commands.literal("reset_craft").executes(ctx -> {
-							LifestealerState.get(ctx.getSource().getServer()).reset();
-							ctx.getSource().sendSuccess(() -> Component.translatable("commands.lifestealer.reset_craft"), true);
-							return 1;
-						}))
+						.then(Commands.literal("reset_craft")
+								.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.LIFESTEALER))
+								.then(Commands.literal("golden_reaper")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.GOLDEN_REAPER))))
 						.then(Commands.literal("hearts").then(Commands.argument("player", EntityArgument.player())
 								.then(Commands.argument("bonus", IntegerArgumentType.integer(MIN_BONUS, MAX_BONUS)).executes(ctx -> {
 									ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
@@ -60,6 +60,12 @@ public final class HeartManager {
 									ctx.getSource().sendSuccess(() -> Component.translatable("commands.lifestealer.hearts", target.getName(), 10 + bonus), true);
 									return 1;
 								}))))));
+	}
+
+	private static int resetCraft(CommandSourceStack source, UniqueSwordItem sword) {
+		sword.craftState(source.getServer()).reset();
+		source.sendSuccess(() -> Component.translatable("commands.lifestealer.reset_craft", sword.getName()), true);
+		return 1;
 	}
 
 	private static boolean killedWithLifestealer(DamageSource source) {

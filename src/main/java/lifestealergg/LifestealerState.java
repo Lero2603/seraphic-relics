@@ -2,18 +2,15 @@ package lifestealergg;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
+/** Remembers whether a unique sword has already been crafted in this world. */
 public class LifestealerState extends SavedData {
 	public static final Codec<LifestealerState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("crafted", false).forGetter(s -> s.crafted),
 			Codec.STRING.optionalFieldOf("crafted_by", "").forGetter(s -> s.craftedBy)
 	).apply(i, LifestealerState::new));
-
-	public static final SavedDataType<LifestealerState> TYPE =
-			new SavedDataType<>("lifestealer", LifestealerState::new, CODEC, null);
 
 	private boolean crafted;
 	private String craftedBy;
@@ -27,8 +24,8 @@ public class LifestealerState extends SavedData {
 		this.craftedBy = craftedBy;
 	}
 
-	public static LifestealerState get(MinecraftServer server) {
-		return server.overworld().getDataStorage().computeIfAbsent(TYPE);
+	static SavedDataType<LifestealerState> type(String name) {
+		return new SavedDataType<>(name, LifestealerState::new, CODEC, null);
 	}
 
 	public boolean isCrafted() {

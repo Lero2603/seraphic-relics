@@ -3,7 +3,7 @@
 	"id": "lifestealer",
 	"version": "${version}",
 	"name": "Lifestealer",
-	"description": "Adds the Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Only one can ever be crafted per world.",
+	"description": "Adds the Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Also adds the Golden Reaper, which gains Sharpness with every player kill and loses all enchantments when it changes hands. Each sword can be crafted only once per world.",
 	"authors": [
 		"Lero2603"
 	],

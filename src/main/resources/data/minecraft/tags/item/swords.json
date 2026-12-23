@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "lifestealer:lifestealer"
+    "lifestealer:lifestealer",
+    "lifestealer:golden_reaper"
   ]
 }
