@@ -1,0 +1,41 @@
+{
+	"schemaVersion": 1,
+	"id": "lifestealer",
+	"version": "${version}",
+	"name": "Lifestealer",
+	"description": "Adds the Lifestealer sword: kill a player with it to steal one of their hearts. Only one can ever be crafted per world.",
+	"authors": [
+		"Lero2603"
+	],
+	"contact": {
+		"homepage": "https://github.com/Lero2603/lifestealer",
+		"sources": "https://github.com/Lero2603/lifestealer"
+	},
+	"license": "CC0-1.0",
+	"icon": "assets/lifestealer/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"lifestealergg.Lifestealer"
+		],
+		"client": [
+			"lifestealergg.client.LifestealerClient"
+		],
+		"fabric-datagen": [
+			"lifestealergg.client.LifestealerDataGenerator"
+		]
+	},
+	"mixins": [
+		"lifestealer.mixins.json",
+		{
+			"config": "lifestealer.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

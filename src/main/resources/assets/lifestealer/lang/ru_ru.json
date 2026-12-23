@@ -1,0 +1,13 @@
+{
+  "item.lifestealer.lifestealer": "Lifestealer",
+  "item.lifestealer.lifestealer.desc": "Убийство игрока крадёт одно его сердце",
+  "message.lifestealer.crafted": "%s выковал Lifestealer! Больше его скрафтить нельзя.",
+  "message.lifestealer.someone": "Кто-то",
+  "message.lifestealer.already_crafted": "Lifestealer уже выкован другим игроком.",
+  "message.lifestealer.gained": "Вы украли сердце у %s!",
+  "message.lifestealer.lost": "%s украл одно ваше сердце!",
+  "message.lifestealer.no_heart": "У %s не осталось сердец для кражи.",
+  "message.lifestealer.max": "У вас уже максимум сердец; сердце %s потеряно.",
+  "commands.lifestealer.reset_craft": "Lifestealer снова можно скрафтить.",
+  "commands.lifestealer.hearts": "Теперь у %s %s сердец."
+}
