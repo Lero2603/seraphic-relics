@@ -31,7 +31,7 @@ SKULL_COLORS = {"h": (255, 250, 230), "b": (226, 212, 178), "s": (160, 140, 112)
 
 def extent(level):
     """Side of the square the whole sword fits in; a vanilla sword of the same scale is about 25."""
-    return 20 + round(level * 2.6)
+    return 22 + round(level * 2.4)
 
 
 def draw(level):
@@ -79,6 +79,9 @@ def draw(level):
         for dx, dy, color in ((0, 0, RUNE), (-1, 0, RUNE_DIM) if i % 2 else (0, 1, RUNE_DIM)):
             if (c + dx, c + dy) in px:
                 px[c + dx, c + dy] = color
+
+    # In the hand the upper left side of a texture faces forward (like the vanilla axes), so the edge goes there.
+    px = {(y, x): color for (x, y), color in px.items()}
 
     # Golden claws of the guard, curling towards the blade.
     claw = [(7, 14, 1), (6, 15, 1), (5, 15, 0), (6, 16, 1), (5, 16, 1), (4, 16, 0), (5, 17, 1), (4, 17, 0),
