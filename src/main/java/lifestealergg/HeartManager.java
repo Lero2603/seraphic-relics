@@ -15,6 +15,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,8 +28,11 @@ public final class HeartManager {
 			b -> b.persistent(Codec.INT).copyOnDeath().initializer(() -> 0));
 
 	private static final Identifier MODIFIER_ID = Lifestealer.id("stolen_hearts");
+	private static final Identifier ARMOR_MODIFIER_ID = Lifestealer.id("seraph_hearts");
+	/** Hearts from the worn Seraph chestplate; they come on top of the limit of stolen hearts, 24 in total. */
+	private static final int ARMOR_HEARTS = 4;
 	public static final int MIN_BONUS = -9; // a player always keeps at least 1 heart
-	public static final int MAX_BONUS = 10; // up to 20 hearts in total
+	public static final int MAX_BONUS = 10; // up to 20 hearts in total without the Seraph chestplate
 
 	private HeartManager() {
 	}
@@ -53,20 +57,28 @@ public final class HeartManager {
 								.then(Commands.literal("golden_reaper")
 										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.GOLDEN_REAPER)))
 								.then(Commands.literal("sun_staff")
-										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SUN_STAFF))))
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SUN_STAFF)))
+								.then(Commands.literal("seraph_helmet")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SERAPH_HELMET)))
+								.then(Commands.literal("seraph_chestplate")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SERAPH_CHESTPLATE)))
+								.then(Commands.literal("seraph_leggings")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SERAPH_LEGGINGS)))
+								.then(Commands.literal("seraph_boots")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SERAPH_BOOTS))))
 						.then(Commands.literal("hearts").then(Commands.argument("player", EntityArgument.player())
 								.then(Commands.argument("bonus", IntegerArgumentType.integer(MIN_BONUS, MAX_BONUS)).executes(ctx -> {
 									ServerPlayer target = EntityArgument.getPlayer(ctx, "player");
 									int bonus = IntegerArgumentType.getInteger(ctx, "bonus");
 									setBonus(target, bonus);
-									ctx.getSource().sendSuccess(() -> Component.translatable("commands.lifestealer.hearts", target.getName(), 10 + bonus), true);
+									ctx.getSource().sendSuccess(() -> Component.translatable("commands.lifestealer.hearts", target.getName(), Math.round(target.getMaxHealth() / 2)), true);
 									return 1;
 								}))))));
 	}
 
-	private static int resetCraft(CommandSourceStack source, UniqueSwordItem sword) {
-		sword.craftState(source.getServer()).reset();
-		source.sendSuccess(() -> Component.translatable("commands.lifestealer.reset_craft", sword.getName()), true);
+	private static int resetCraft(CommandSourceStack source, UniqueItem item) {
+		item.craftState(source.getServer()).reset();
+		source.sendSuccess(() -> Component.translatable("commands.lifestealer.reset_craft", item.getName()), true);
 		return 1;
 	}
 
@@ -118,8 +130,23 @@ public final class HeartManager {
 		if (bonus != 0) {
 			maxHealth.addPermanentModifier(new AttributeModifier(MODIFIER_ID, bonus * 2.0, AttributeModifier.Operation.ADD_VALUE));
 		}
+		updateArmorHearts(player);
 		if (player.getHealth() > player.getMaxHealth()) {
 			player.setHealth(player.getMaxHealth());
+		}
+	}
+
+	/** Adds or removes the hearts of the Seraph chestplate. Saved with the player, so relogging does not cut their health. */
+	static void updateArmorHearts(ServerPlayer player) {
+		AttributeInstance maxHealth = player.getAttribute(Attributes.MAX_HEALTH);
+		boolean worn = player.getItemBySlot(EquipmentSlot.CHEST).is(Lifestealer.SERAPH_CHESTPLATE);
+		if (maxHealth == null || worn == maxHealth.hasModifier(ARMOR_MODIFIER_ID)) {
+			return;
+		}
+		if (worn) {
+			maxHealth.addPermanentModifier(new AttributeModifier(ARMOR_MODIFIER_ID, ARMOR_HEARTS * 2.0, AttributeModifier.Operation.ADD_VALUE));
+		} else {
+			maxHealth.removeModifier(ARMOR_MODIFIER_ID);
 		}
 	}
 }

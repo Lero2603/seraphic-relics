@@ -1,0 +1,21 @@
+{
+  "type": "lifestealer:unique_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BYB",
+    "NFN",
+    "ZRZ"
+  ],
+  "key": {
+    "B": "minecraft:netherite_block",
+    "Y": "minecraft:elytra",
+    "N": "minecraft:nether_star",
+    "F": "minecraft:netherite_boots",
+    "Z": "minecraft:breeze_rod",
+    "R": "minecraft:recovery_compass"
+  },
+  "result": {
+    "count": 1,
+    "id": "lifestealer:seraph_boots"
+  }
+}

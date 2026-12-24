@@ -15,7 +15,7 @@ import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.item.crafting.ShapedRecipePattern;
 import net.minecraft.world.level.Level;
 
-/** Shaped recipe that stops matching once its unique sword has been crafted in this world. */
+/** Shaped recipe that stops matching once its unique item has been crafted in this world. */
 public class LifestealerRecipe extends ShapedRecipe {
 	private final ShapedRecipePattern pattern;
 	private final ItemStack result;
@@ -28,8 +28,8 @@ public class LifestealerRecipe extends ShapedRecipe {
 
 	@Override
 	public boolean matches(CraftingInput input, Level level) {
-		if (level instanceof ServerLevel serverLevel && result.getItem() instanceof UniqueSwordItem sword
-				&& sword.craftState(serverLevel.getServer()).isCrafted()) {
+		if (level instanceof ServerLevel serverLevel && result.getItem() instanceof UniqueItem item
+				&& item.craftState(serverLevel.getServer()).isCrafted()) {
 			return false;
 		}
 		return super.matches(input, level);

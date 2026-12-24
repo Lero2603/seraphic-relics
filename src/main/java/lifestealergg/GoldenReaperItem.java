@@ -32,7 +32,7 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
  * The sword is bound to whoever carries it:
  * as soon as it reaches another player's inventory it loses Sharpness and every other enchantment.
  */
-public class GoldenReaperItem extends UniqueSwordItem {
+public class GoldenReaperItem extends UniqueItem {
 	public static final int MAX_SHARPNESS = 10;
 
 	public static final DataComponentType<UUID> OWNER = Registry.register(

@@ -11,14 +11,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** A weapon that can be crafted only once per world; the first craft is announced to everyone. */
-public class UniqueSwordItem extends Item {
+/** An item that can be crafted only once per world; the first craft is announced to everyone. */
+public class UniqueItem extends Item {
 	private final SavedDataType<LifestealerState> stateType;
 	private final String messagePrefix;
 	private final ChatFormatting color;
 
 	/** @param name used for the saved data file and the "message.&lt;name&gt;.*" translation keys */
-	public UniqueSwordItem(String name, ChatFormatting color, Properties properties) {
+	public UniqueItem(String name, ChatFormatting color, Properties properties) {
 		super(properties);
 		this.stateType = LifestealerState.type(name);
 		this.messagePrefix = "message." + name + ".";

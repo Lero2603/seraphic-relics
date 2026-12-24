@@ -19,6 +19,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.equipment.ArmorType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -29,7 +30,7 @@ public class Lifestealer implements ModInitializer {
 	public static final ResourceKey<Item> LIFESTEALER_KEY = ResourceKey.create(Registries.ITEM, id("lifestealer"));
 
 	// Netherite sword stats with +1 attack damage (9 instead of 8), -2.4 speed, fire resistant.
-	public static final UniqueSwordItem LIFESTEALER = Registry.register(BuiltInRegistries.ITEM, LIFESTEALER_KEY,
+	public static final UniqueItem LIFESTEALER = Registry.register(BuiltInRegistries.ITEM, LIFESTEALER_KEY,
 			new LifestealerItem(new Item.Properties()
 					.setId(LIFESTEALER_KEY)
 					.sword(ToolMaterial.NETHERITE, 4.0F, -2.4F)
@@ -39,7 +40,7 @@ public class Lifestealer implements ModInitializer {
 	public static final ResourceKey<Item> GOLDEN_REAPER_KEY = ResourceKey.create(Registries.ITEM, id("golden_reaper"));
 
 	// Exactly the netherite sword stats: 8 attack damage, -2.4 speed, fire resistant.
-	public static final UniqueSwordItem GOLDEN_REAPER = Registry.register(BuiltInRegistries.ITEM, GOLDEN_REAPER_KEY,
+	public static final UniqueItem GOLDEN_REAPER = Registry.register(BuiltInRegistries.ITEM, GOLDEN_REAPER_KEY,
 			new GoldenReaperItem(new Item.Properties()
 					.setId(GOLDEN_REAPER_KEY)
 					.sword(ToolMaterial.NETHERITE, 3.0F, -2.4F)
@@ -59,7 +60,7 @@ public class Lifestealer implements ModInitializer {
 	public static final ResourceKey<Item> SUN_STAFF_KEY = ResourceKey.create(Registries.ITEM, id("sun_staff"));
 
 	// A weapon for its sunbeam, not for melee: 6 attack damage, -2.8 speed, fire resistant, never breaks.
-	public static final UniqueSwordItem SUN_STAFF = Registry.register(BuiltInRegistries.ITEM, SUN_STAFF_KEY,
+	public static final UniqueItem SUN_STAFF = Registry.register(BuiltInRegistries.ITEM, SUN_STAFF_KEY,
 			new SunStaffItem(new Item.Properties()
 					.setId(SUN_STAFF_KEY)
 					.stacksTo(1)
@@ -69,6 +70,12 @@ public class Lifestealer implements ModInitializer {
 							.build())
 					.fireResistant()
 					.rarity(Rarity.EPIC)));
+
+	// Every piece is one point better than netherite and has its own power, see SeraphArmorItem.
+	public static final UniqueItem SERAPH_HELMET = seraphArmor("seraph_helmet", ArmorType.HELMET);
+	public static final UniqueItem SERAPH_CHESTPLATE = seraphArmor("seraph_chestplate", ArmorType.CHESTPLATE);
+	public static final UniqueItem SERAPH_LEGGINGS = seraphArmor("seraph_leggings", ArmorType.LEGGINGS);
+	public static final UniqueItem SERAPH_BOOTS = seraphArmor("seraph_boots", ArmorType.BOOTS);
 
 	public static final ResourceKey<EntityType<?>> SUN_BEAM_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("sun_beam"));
 
@@ -92,9 +99,21 @@ public class Lifestealer implements ModInitializer {
 		HeadDrops.init();
 		GoldenReaperItem.init();
 		SunStaffItem.init();
+		SeraphArmorItem.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
 				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE, SUN_STAFF));
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
+				.register(entries -> entries.addAfter(Items.NETHERITE_BOOTS, SERAPH_HELMET, SERAPH_CHESTPLATE, SERAPH_LEGGINGS, SERAPH_BOOTS));
 		LOGGER.info("Lifestealer loaded");
+	}
+
+	private static UniqueItem seraphArmor(String name, ArmorType type) {
+		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, id(name));
+		return Registry.register(BuiltInRegistries.ITEM, key, new SeraphArmorItem(name, new Item.Properties()
+				.setId(key)
+				.humanoidArmor(SeraphArmorItem.MATERIAL, type)
+				.fireResistant()
+				.rarity(Rarity.EPIC)));
 	}
 
 	public static Identifier id(String path) {

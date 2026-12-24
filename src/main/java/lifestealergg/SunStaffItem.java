@@ -46,7 +46,7 @@ import org.jspecify.annotations.Nullable;
  * Right click calls a sunbeam down on the place the player looks at, see {@link SunBeam}.
  * Sneaking, the staff carries a villager instead: right click takes one in, right click on a block lets it out.
  */
-public class SunStaffItem extends UniqueSwordItem {
+public class SunStaffItem extends UniqueItem {
 	public static final int COOLDOWN_TICKS = 20 * 20;
 	public static final double RANGE = 48;
 

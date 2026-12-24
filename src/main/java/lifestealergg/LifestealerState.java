@@ -5,7 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** Remembers whether a unique sword has already been crafted in this world. */
+/** Remembers whether a unique item has already been crafted in this world. */
 public class LifestealerState extends SavedData {
 	public static final Codec<LifestealerState> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("crafted", false).forGetter(s -> s.crafted),

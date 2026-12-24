@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 
-public class LifestealerItem extends UniqueSwordItem {
+public class LifestealerItem extends UniqueItem {
 	public LifestealerItem(Properties properties) {
 		super("lifestealer", ChatFormatting.DARK_RED, properties);
 	}
