@@ -40,6 +40,16 @@ public class Lifestealer implements ModInitializer {
 					.fireResistant()
 					.rarity(Rarity.EPIC)));
 
+	public static final ResourceKey<Item> WITHER_BLADE_KEY = ResourceKey.create(Registries.ITEM, id("wither_blade"));
+
+	// Netherite sword stats with +1 attack damage (9 instead of 8), -2.4 speed, fire resistant.
+	public static final Item WITHER_BLADE = Registry.register(BuiltInRegistries.ITEM, WITHER_BLADE_KEY,
+			new WitherBladeItem(new Item.Properties()
+					.setId(WITHER_BLADE_KEY)
+					.sword(ToolMaterial.NETHERITE, 4.0F, -2.4F)
+					.fireResistant()
+					.rarity(Rarity.RARE)));
+
 	public static final RecipeSerializer<LifestealerRecipe> UNIQUE_SHAPED = Registry.register(
 			BuiltInRegistries.RECIPE_SERIALIZER, id("unique_shaped"), new LifestealerRecipe.Serializer());
 
@@ -49,7 +59,7 @@ public class Lifestealer implements ModInitializer {
 		HeadDrops.init();
 		GoldenReaperItem.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
-				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER));
+				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE));
 		LOGGER.info("Lifestealer loaded");
 	}
 

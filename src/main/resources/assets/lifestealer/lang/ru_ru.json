@@ -4,6 +4,8 @@
   "item.lifestealer.golden_reaper": "Золотой жнец",
   "item.lifestealer.golden_reaper.desc": "Каждое убийство игрока повышает остроту (максимум %s)",
   "item.lifestealer.golden_reaper.desc2": "При смене владельца теряет все зачарования",
+  "item.lifestealer.wither_blade": "Клинок иссушения",
+  "item.lifestealer.wither_blade.desc": "При ударе накладывает иссушение на %s секунд",
   "message.golden_reaper.crafted": "%s выковал меч «Золотой жнец»! Больше его скрафтить нельзя.",
   "message.golden_reaper.already_crafted": "«Золотой жнец» уже выкован другим игроком.",
   "message.golden_reaper.sharpened": "«Золотой жнец» стал острее: острота %s из %s",

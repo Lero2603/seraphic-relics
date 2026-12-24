@@ -4,6 +4,8 @@
   "item.lifestealer.golden_reaper": "Golden Reaper",
   "item.lifestealer.golden_reaper.desc": "Every player kill adds a level of Sharpness (up to %s)",
   "item.lifestealer.golden_reaper.desc2": "Loses all enchantments when it changes hands",
+  "item.lifestealer.wither_blade": "Wither Blade",
+  "item.lifestealer.wither_blade.desc": "Withers its target for %s seconds on hit",
   "message.golden_reaper.crafted": "%s has forged the Golden Reaper! It can never be crafted again.",
   "message.golden_reaper.already_crafted": "The Golden Reaper has already been forged by someone else.",
   "message.golden_reaper.sharpened": "The Golden Reaper grows sharper: Sharpness %s of %s",
