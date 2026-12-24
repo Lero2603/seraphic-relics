@@ -1,13 +1,150 @@
+<p align="center"><img src="src/main/resources/assets/seraphic_relics/icon.png" alt="Seraphic Relics" width="128"></p>
+
 # Seraphic Relics
 
-A Fabric mod for Minecraft 1.21.11 with powerful weapons and armor: the Lifestealer, the Golden Reaper, the Wither Blade, the Staff of the Sun and the Seraph armor. Most of them, and the vanilla mace, can be crafted only once per world.
+A Fabric mod for Minecraft 1.21.11 that adds powerful weapons and armor for survival servers. Almost every relic can be crafted **only once per world**: the first craft is announced to everyone, and then the recipe stops working for good.
 
-The mod was called Lifestealer before version 2.0.0. Remove the old jar when updating; items and stolen hearts in existing worlds are kept.
+## Installation
 
-## Setup
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.17.3 or newer for Minecraft 1.21.11.
+2. Put [Fabric API](https://modrinth.com/mod/fabric-api) and the Seraphic Relics jar into the `mods` folder.
 
-For setup instructions, please see the [Fabric Documentation page](https://docs.fabricmc.net/develop/getting-started/creating-a-project#setting-up) related to the IDE that you are using.
+The mod is needed on the server and on every client.
+
+**Updating from Lifestealer 1.x:** this is the same mod under a new name. Remove the old `lifestealer` jar, as the game does not start with both. Items and stolen hearts in existing worlds are kept, but back up your world first.
+
+## Weapons
+
+### Lifestealer
+
+A sword with 9 attack damage. Killing a player with it steals one of their hearts for good. A player can have up to 20 hearts and always keeps at least 1. Once per world.
+
+<details><summary>Recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Netherite ingot | Nether star | Netherite ingot |
+| Totem of undying | Netherite sword | Totem of undying |
+| Player head | Heart of the sea | Player head |
+
+</details>
+
+### Golden Reaper
+
+A sword with 8 attack damage. Every player killed with it, and every totem it makes a player use up, adds a level of Sharpness, up to Sharpness X. It loses all enchantments when it changes hands. Once per world.
+
+<details><summary>Recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Enchanted golden apple | Nether star | Enchanted golden apple |
+| Netherite block | Netherite sword | Netherite block |
+| Player head | Dragon head | Player head |
+
+</details>
+
+### Staff of the Sun
+
+- **Right click:** calls down a sunbeam up to 48 blocks away. It explodes, hurts everything within 12 blocks and leaves a crater. Cooldown: 20 seconds.
+- **Sneak + right click:** takes a villager into the staff, or lets it out.
+
+Once per world.
+
+<details><summary>Recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Enchanted golden apple | Nether star | Enchanted golden apple |
+| Netherite ingot | Beacon | Netherite ingot |
+| Player head | Blaze rod | Player head |
+
+</details>
+
+### Wither Blade
+
+A sword with 9 attack damage that withers its target for 10 seconds. It can be crafted any number of times.
+
+<details><summary>Recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Wither skeleton skull | Netherite ingot | Wither skeleton skull |
+| Crying obsidian | Netherite sword | Crying obsidian |
+| Crying obsidian | Ghast tear | Crying obsidian |
+
+</details>
+
+## Seraph armor
+
+Each piece has one more point of armor, toughness and knockback resistance than netherite, and its own power while it is worn. Each piece can be crafted once per world.
+
+| Piece | Power |
+|---|---|
+| Helmet | Strength II |
+| Chestplate | +4 hearts, up to 24 together with stolen ones |
+| Leggings | Resistance I |
+| Boots | Speed I |
+
+<details><summary>Helmet recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Nether star | Dragon head | Nether star |
+| Netherite block | Netherite helmet | Netherite block |
+| Player head | Heavy core | Player head |
+
+</details>
+
+<details><summary>Chestplate recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Enchanted golden apple | Beacon | Enchanted golden apple |
+| Netherite block | Netherite chestplate | Netherite block |
+| Totem of undying | Heart of the sea | Totem of undying |
+
+</details>
+
+<details><summary>Leggings recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Netherite block | Conduit | Netherite block |
+| Enchanted golden apple | Netherite leggings | Enchanted golden apple |
+| Echo shard | Nether star | Echo shard |
+
+</details>
+
+<details><summary>Boots recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Netherite block | Elytra | Netherite block |
+| Nether star | Netherite boots | Nether star |
+| Breeze rod | Recovery compass | Breeze rod |
+
+</details>
+
+## Changes to vanilla
+
+- **Mace:** it has its usual recipe but can be crafted only once per world. Combining two damaged maces still works.
+- **Player heads:** players drop their head whenever they die, even with `keepInventory`. Several recipes need player heads.
+
+## Commands
+
+These need operator permissions.
+
+| Command | What it does |
+|---|---|
+| `/seraphic_relics reset_craft <item>` | Lets a unique item be crafted again: `lifestealer`, `golden_reaper`, `sun_staff`, `seraph_helmet`, `seraph_chestplate`, `seraph_leggings`, `seraph_boots` or `mace` |
+| `/seraphic_relics hearts <player> <bonus>` | Sets how many hearts a player has above or below the normal 10, from -9 to 10 |
+
+## Building
+
+Run `./gradlew build` (`gradlew.bat build` on Windows) with JDK 25. The jar appears in `build/libs`.
+
+The scripts in `tools` generate the models and textures; they need Python with NumPy and Pillow.
 
 ## License
 
-This template is available under the CC0 license. Feel free to learn from it and incorporate it in your own projects.
+[MIT](LICENSE). Not an official Minecraft product; not approved by or associated with Mojang or Microsoft.
