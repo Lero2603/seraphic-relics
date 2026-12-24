@@ -105,7 +105,7 @@ public final class HitEffects {
 	/** A burning ring closes in on the place the sunbeam is about to hit. progress: from 0 to 1. */
 	public static void sunCharge(ServerLevel level, Vec3 pos, double radius, double progress) {
 		double ring = radius * (1 - progress);
-		int steps = 28;
+		int steps = 40;
 		for (int i = 0; i < steps; i++) {
 			double angle = (i + progress * 4) * Math.PI * 2 / steps;
 			Vec3 point = pos.add(Math.cos(angle) * ring, 0.15, Math.sin(angle) * ring);
@@ -121,7 +121,7 @@ public final class HitEffects {
 		sendFar(level, ParticleTypes.EXPLOSION_EMITTER, pos.add(0, 1, 0), 1, 0, 0);
 		sendFar(level, ParticleTypes.LAVA, pos.add(0, 0.5, 0), 40, 1.5, 0);
 		sendFar(level, ParticleTypes.END_ROD, pos.add(0, 2, 0), 80, 1.5, 0.25);
-		int steps = 72;
+		int steps = 108;
 		for (int i = 0; i < steps; i++) {
 			double angle = i * Math.PI * 2 / steps;
 			// With no count the offsets are the direction of the flight.

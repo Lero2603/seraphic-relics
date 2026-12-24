@@ -7,7 +7,7 @@
   "item.lifestealer.wither_blade": "Wither Blade",
   "item.lifestealer.wither_blade.desc": "Withers its target for %s seconds on hit",
   "item.lifestealer.sun_staff": "Staff of the Sun",
-  "item.lifestealer.sun_staff.desc": "Right click: a sunbeam explodes where you look (once every %s seconds)",
+  "item.lifestealer.sun_staff.desc": "Right click: a sunbeam explodes where you look and breaks blocks (once every %s seconds)",
   "item.lifestealer.sun_staff.desc2": "Sneak + right click: take in a villager or let it out",
   "item.lifestealer.sun_staff.carried": "Inside: %s",
   "entity.lifestealer.sun_beam": "Sunbeam",

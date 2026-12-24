@@ -7,7 +7,7 @@
   "item.lifestealer.wither_blade": "Клинок иссушения",
   "item.lifestealer.wither_blade.desc": "При ударе накладывает иссушение на %s секунд",
   "item.lifestealer.sun_staff": "Посох солнца",
-  "item.lifestealer.sun_staff.desc": "ПКМ: солнечный луч взрывается там, куда вы смотрите (раз в %s секунд)",
+  "item.lifestealer.sun_staff.desc": "ПКМ: солнечный луч взрывается там, куда вы смотрите, и ломает блоки (раз в %s секунд)",
   "item.lifestealer.sun_staff.desc2": "Shift + ПКМ: забрать жителя в посох или выпустить его",
   "item.lifestealer.sun_staff.carried": "Внутри: %s",
   "entity.lifestealer.sun_beam": "Солнечный луч",

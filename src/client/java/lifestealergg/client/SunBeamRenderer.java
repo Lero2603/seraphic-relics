@@ -20,12 +20,14 @@ import net.minecraft.util.Mth;
 public class SunBeamRenderer extends EntityRenderer<SunBeam, EntityRenderState> {
 	private static final Identifier TEXTURE = Lifestealer.id("textures/entity/sun_beam.png");
 	private static final int HEIGHT = 400;
+	/** How far the full beam goes below its place, to reach the bottom of the crater. */
+	private static final int DEPTH = 10;
 	private static final int CORE = 0xFFFFF3B8;
 	private static final int GOLD = 0xA0FFC83C;
 	private static final int ORANGE = 0x70FFA01E;
 	private static final int HALO = 0x38FF7A10;
 	private static final float RAY_WIDTH = 0.12F;
-	private static final float BEAM_WIDTH = 1.6F;
+	private static final float BEAM_WIDTH = 2.4F;
 
 	public SunBeamRenderer(EntityRendererProvider.Context context) {
 		super(context);
@@ -71,20 +73,21 @@ public class SunBeamRenderer extends EntityRenderer<SunBeam, EntityRenderState> 
 	/** Four walls of light around the axis; the streaks on them run down. */
 	private static void beam(PoseStack poseStack, SubmitNodeCollector collector, float age, int color, float radius) {
 		boolean translucent = color >>> 24 != 0xFF;
-		float bottom = age * 0.12F;
-		float top = bottom + HEIGHT / 8.0F;
+		int depth = age < SunBeam.CHARGE_TICKS ? 0 : DEPTH;
+		float bottom = age * 0.12F - depth / 8.0F;
+		float top = age * 0.12F + HEIGHT / 8.0F;
 		collector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(TEXTURE, translucent), (pose, buffer) -> {
-			wall(pose, buffer, color, -radius, -radius, radius, -radius, bottom, top);
-			wall(pose, buffer, color, radius, radius, -radius, radius, bottom, top);
-			wall(pose, buffer, color, radius, -radius, radius, radius, bottom, top);
-			wall(pose, buffer, color, -radius, radius, -radius, -radius, bottom, top);
+			wall(pose, buffer, color, -radius, -radius, radius, -radius, -depth, bottom, top);
+			wall(pose, buffer, color, radius, radius, -radius, radius, -depth, bottom, top);
+			wall(pose, buffer, color, radius, -radius, radius, radius, -depth, bottom, top);
+			wall(pose, buffer, color, -radius, radius, -radius, -radius, -depth, bottom, top);
 		});
 	}
 
-	private static void wall(PoseStack.Pose pose, VertexConsumer buffer, int color, float x0, float z0, float x1, float z1, float bottom, float top) {
+	private static void wall(PoseStack.Pose pose, VertexConsumer buffer, int color, float x0, float z0, float x1, float z1, float y0, float bottom, float top) {
 		vertex(pose, buffer, color, x0, HEIGHT, z0, 1, top);
-		vertex(pose, buffer, color, x0, 0, z0, 1, bottom);
-		vertex(pose, buffer, color, x1, 0, z1, 0, bottom);
+		vertex(pose, buffer, color, x0, y0, z0, 1, bottom);
+		vertex(pose, buffer, color, x1, y0, z1, 0, bottom);
 		vertex(pose, buffer, color, x1, HEIGHT, z1, 0, top);
 	}
 
