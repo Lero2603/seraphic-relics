@@ -15,7 +15,7 @@ import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 /**
- * Draws the player's arms on the Staff of the Sun in first person; the game itself shows no arms behind an item.
+ * Draws the player's arms on a staff in first person; the game itself shows no arms behind an item.
  * The places of the hands and the directions of the arms come from tools/sun_staff.py.
  */
 public final class StaffArms {

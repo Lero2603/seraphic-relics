@@ -1,6 +1,6 @@
 package seraphicrelics.client;
 
-import seraphicrelics.SeraphicRelics;
+import seraphicrelics.StaffItem;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.util.Mth;
@@ -10,7 +10,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Third person pose of a player who holds the Staff of the Sun with both hands.
+ * Third person pose of a player who holds a staff with both hands.
  * The angles come from tools/sun_staff.py: with them both fists end up on the shaft.
  */
 public final class StaffPose {
@@ -24,11 +24,11 @@ public final class StaffPose {
 
 	/** The arm that holds the staff, the main one if there is a staff in both, or null. */
 	private static @Nullable HumanoidArm staffArm(AvatarRenderState state) {
-		if (state.getMainHandItemStack().is(SeraphicRelics.SUN_STAFF)) {
+		if (state.getMainHandItemStack().getItem() instanceof StaffItem) {
 			return state.mainArm;
 		}
 		HumanoidArm other = state.mainArm.getOpposite();
-		return state.getUseItemStackForArm(other).is(SeraphicRelics.SUN_STAFF) ? other : null;
+		return state.getUseItemStackForArm(other).getItem() instanceof StaffItem ? other : null;
 	}
 
 	public static void apply(AvatarRenderState state, ModelPart body, ModelPart rightArm, ModelPart leftArm) {

@@ -62,6 +62,8 @@ public final class HeartManager {
 										.executes(ctx -> resetCraft(ctx.getSource(), SeraphicRelics.GOLDEN_REAPER)))
 								.then(Commands.literal("sun_staff")
 										.executes(ctx -> resetCraft(ctx.getSource(), SeraphicRelics.SUN_STAFF)))
+								.then(Commands.literal("warden_staff")
+										.executes(ctx -> resetCraft(ctx.getSource(), SeraphicRelics.WARDEN_STAFF)))
 								.then(Commands.literal("seraph_helmet")
 										.executes(ctx -> resetCraft(ctx.getSource(), SeraphicRelics.SERAPH_HELMET)))
 								.then(Commands.literal("seraph_chestplate")

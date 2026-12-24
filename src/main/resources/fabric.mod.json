@@ -3,7 +3,7 @@
 	"id": "seraphic_relics",
 	"version": "${version}",
 	"name": "Seraphic Relics",
-	"description": "Powerful relics, most of which exist only once per world. The Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Also adds the Golden Reaper, which gains Sharpness with every player kill or enemy totem used up and loses all enchantments when it changes hands. The Staff of the Sun calls down an exploding sunbeam and carries villagers. The Seraph armor is better than netherite and every piece has its own power: Strength II, four more hearts, Resistance or Speed. Each of these three weapons and four pieces of armor can be crafted only once per world, and so can the vanilla mace. The Wither Blade withers its targets and can be crafted any number of times.",
+	"description": "Powerful relics, most of which exist only once per world. The Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Also adds the Golden Reaper, which gains Sharpness with every player kill or enemy totem used up and loses all enchantments when it changes hands. The Staff of the Sun calls down an exploding sunbeam and carries villagers. The Staff of the Warden releases a sonic boom and shrouds everyone around in Darkness. The Seraph armor is better than netherite and every piece has its own power: Strength II, four more hearts, Resistance or Speed. Each of these four weapons and four pieces of armor can be crafted only once per world, and so can the vanilla mace. The Wither Blade withers its targets and can be crafted any number of times.",
 	"authors": [
 		"Lero2603"
 	],

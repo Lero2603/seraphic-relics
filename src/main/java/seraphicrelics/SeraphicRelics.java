@@ -62,17 +62,13 @@ public class SeraphicRelics implements ModInitializer {
 
 	public static final ResourceKey<Item> SUN_STAFF_KEY = ResourceKey.create(Registries.ITEM, id("sun_staff"));
 
-	// A weapon for its sunbeam, not for melee: 6 attack damage, -2.8 speed, fire resistant, never breaks.
 	public static final UniqueItem SUN_STAFF = Registry.register(BuiltInRegistries.ITEM, SUN_STAFF_KEY,
-			new SunStaffItem(new Item.Properties()
-					.setId(SUN_STAFF_KEY)
-					.stacksTo(1)
-					.attributes(ItemAttributeModifiers.builder()
-							.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-							.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-							.build())
-					.fireResistant()
-					.rarity(Rarity.EPIC)));
+			new SunStaffItem(staffProperties(SUN_STAFF_KEY)));
+
+	public static final ResourceKey<Item> WARDEN_STAFF_KEY = ResourceKey.create(Registries.ITEM, id("warden_staff"));
+
+	public static final UniqueItem WARDEN_STAFF = Registry.register(BuiltInRegistries.ITEM, WARDEN_STAFF_KEY,
+			new WardenStaffItem(staffProperties(WARDEN_STAFF_KEY)));
 
 	// Every piece is one point better than netherite and has its own power, see SeraphArmorItem.
 	public static final UniqueItem SERAPH_HELMET = seraphArmor("seraph_helmet", ArmorType.HELMET);
@@ -103,13 +99,27 @@ public class SeraphicRelics implements ModInitializer {
 		HeadDrops.init();
 		GoldenReaperItem.init();
 		SunStaffItem.init();
+		WardenStaffItem.init();
 		SeraphArmorItem.init();
 		keepOldIds(BuiltInRegistries.DATA_COMPONENT_TYPE);
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
-				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE, SUN_STAFF));
+				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE, SUN_STAFF, WARDEN_STAFF));
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
 				.register(entries -> entries.addAfter(Items.NETHERITE_BOOTS, SERAPH_HELMET, SERAPH_CHESTPLATE, SERAPH_LEGGINGS, SERAPH_BOOTS));
 		LOGGER.info("Seraphic Relics loaded");
+	}
+
+	/** Weapons for their powers, not for melee: 6 attack damage, -2.8 speed, fire resistant, never break. */
+	private static Item.Properties staffProperties(ResourceKey<Item> key) {
+		return new Item.Properties()
+				.setId(key)
+				.stacksTo(1)
+				.attributes(ItemAttributeModifiers.builder()
+						.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+						.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+						.build())
+				.fireResistant()
+				.rarity(Rarity.EPIC);
 	}
 
 	private static UniqueItem seraphArmor(String name, ArmorType type) {

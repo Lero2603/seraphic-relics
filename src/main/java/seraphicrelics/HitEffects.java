@@ -1,16 +1,23 @@
 package seraphicrelics;
 
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.ShriekParticleOption;
 import net.minecraft.core.particles.TrailParticleOption;
+import net.minecraft.core.particles.VibrationParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Particles and sounds of the weapons. Purely visual: they are sent by the server and change nothing in combat. */
 public final class HitEffects {
@@ -23,6 +30,8 @@ public final class HitEffects {
 	private static final int DARK_VIOLET = 0x3A1450;
 	private static final int SUN = 0xFFB020;
 	private static final int SUN_CORE = 0xFFF3B0;
+	private static final int SCULK = 0x0A6070;
+	private static final int SCULK_GLOW = 0x29DFEB;
 
 	private HitEffects() {
 	}
@@ -143,6 +152,79 @@ public final class HitEffects {
 			send(level, new TrailParticleOption(end, i % 3 == 0 ? SUN_CORE : SUN, 8 + random.nextInt(12)), start);
 		}
 		sound(level, to, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 1.3F);
+	}
+
+	/** The beam of a warden, with two strands of sculk light winding around it. way: a unit vector. */
+	public static void sonicBoom(ServerLevel level, LivingEntity caster, Vec3 way, double range) {
+		Vec3 eye = caster.getEyePosition();
+		// Any two directions across the beam; the first one is no good for a beam that goes straight up.
+		Vec3 side = way.cross(Math.abs(way.y) > 0.99 ? new Vec3(1, 0, 0) : new Vec3(0, 1, 0)).normalize();
+		Vec3 up = side.cross(way);
+		// Not right in front of the eyes, or the caster would see nothing else.
+		for (int i = 2; i <= range; i++) {
+			sendFar(level, ParticleTypes.SONIC_BOOM, eye.add(way.scale(i)), 1, 0, 0);
+		}
+		for (int i = 0; i <= range * 4; i++) {
+			double distance = 1.5 + i * (range - 1.5) / (range * 4);
+			for (int strand = 0; strand < 2; strand++) {
+				double angle = distance * 1.4 + strand * Math.PI;
+				Vec3 pos = eye.add(way.scale(distance)).add(side.scale(Math.cos(angle) * 0.9)).add(up.scale(Math.sin(angle) * 0.9));
+				sendFar(level, new DustParticleOptions(strand == 0 ? SCULK_GLOW : SCULK, 1.2F), pos, 1, 0, 0);
+			}
+		}
+		sendFar(level, ParticleTypes.SCULK_SOUL, eye.add(way.scale(range)), 12, 0.6, 0.05);
+		sound(level, caster, SoundEvents.WARDEN_SONIC_BOOM, 3, 1);
+	}
+
+	/** Shriek rings rise over the caster, a dark wave rolls to the edge, sculk stirs on the ground, a signal flies to every target. */
+	public static void shriek(ServerLevel level, LivingEntity caster, List<LivingEntity> targets, double radius) {
+		RandomSource random = level.getRandom();
+		Vec3 center = caster.position();
+		for (int i = 0; i < 8; i++) {
+			sendFar(level, new ShriekParticleOption(i * 4), center.add(0, 0.6, 0), 1, 0, 0);
+		}
+		int steps = 150;
+		for (int i = 0; i < steps; i++) {
+			double angle = i * Math.PI * 2 / steps;
+			Vec3 way = new Vec3(Math.cos(angle), 0, Math.sin(angle));
+			// Three rows, the upper ones a little behind: together they look like a rolling wave.
+			for (int row = 0; row < 3; row++) {
+				Vec3 edge = center.add(way.scale(radius)).add(0, 0.3 + row * 0.45, 0);
+				int color = (i + row) % 3 == 0 ? SCULK_GLOW : SCULK;
+				sendFar(level, new TrailParticleOption(edge, color, 16 + row * 3), center.add(way).add(0, 0.5 + row * 0.3, 0), 1, 0, 0);
+			}
+			if (i % 3 == 0) {
+				// With no count the offsets are the direction of the flight.
+				level.sendParticles(ParticleTypes.SCULK_SOUL, true, false, center.x + way.x, center.y + 0.6, center.z + way.z, 0, way.x, 0.02, way.z, radius / 25);
+			}
+		}
+		for (int i = 0; i < 70; i++) {
+			double angle = random.nextDouble() * Math.PI * 2;
+			// The root spreads the spots evenly over the circle.
+			double distance = Math.sqrt(random.nextDouble()) * radius;
+			Vec3 ground = groundNear(level, center.add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
+			if (ground != null) {
+				sendFar(level, i % 3 == 0 ? ParticleTypes.SCULK_SOUL : ParticleTypes.SCULK_CHARGE_POP, ground, i % 3 == 0 ? 1 : 3, 0.2, 0.03);
+			}
+		}
+		for (LivingEntity target : targets) {
+			sendFar(level, new VibrationParticleOption(new EntityPositionSource(target, target.getEyeHeight()), 12), caster.getEyePosition(), 1, 0, 0);
+			level.sendParticles(ParticleTypes.SCULK_SOUL, target.getX(), target.getY(0.6), target.getZ(), 6, 0.3, 0.4, 0.3, 0.02);
+		}
+		sound(level, caster, SoundEvents.SCULK_SHRIEKER_SHRIEK, 2, 0.8F);
+		sound(level, caster, SoundEvents.WARDEN_ROAR, 1.5F, 1);
+		sound(level, caster, SoundEvents.WARDEN_HEARTBEAT, 2, 0.8F);
+	}
+
+	/** Top of the ground a few blocks above or below the given place, or null. */
+	private static @Nullable Vec3 groundNear(ServerLevel level, Vec3 pos) {
+		for (int y = 4; y >= -5; y--) {
+			BlockPos block = BlockPos.containing(pos.x, pos.y + y, pos.z);
+			if (level.getBlockState(block).isFaceSturdy(level, block, Direction.UP) && level.getBlockState(block.above()).getCollisionShape(level, block.above()).isEmpty()) {
+				return new Vec3(pos.x, block.getY() + 1.1, pos.z);
+			}
+		}
+		return null;
 	}
 
 	/** Middle of the target's side that faces the attacker. */

@@ -60,6 +60,23 @@ Once per world.
 
 </details>
 
+### Staff of the Warden
+
+- **Right click:** the sonic boom of a warden, 20 blocks long. It goes through walls, ignores armor and deals 5 hearts (on Normal difficulty) to everyone in its way. Cooldown: 15 seconds.
+- **Sneak + right click:** a shriek that gives everyone within 15 blocks Darkness and Slowness III for 12 seconds. Teammates and your own pets are spared. Cooldown: 30 seconds.
+
+Once per world.
+
+<details><summary>Recipe</summary>
+
+| | | |
+|:-:|:-:|:-:|
+| Echo shard | Nether star | Echo shard |
+| Netherite block | Sculk catalyst | Netherite block |
+| Player head | Sculk shrieker | Player head |
+
+</details>
+
 ### Wither Blade
 
 A sword with 9 attack damage that withers its target for 10 seconds. It can be crafted any number of times.
@@ -136,7 +153,7 @@ These need operator permissions.
 
 | Command | What it does |
 |---|---|
-| `/seraphic_relics reset_craft <item>` | Lets a unique item be crafted again: `lifestealer`, `golden_reaper`, `sun_staff`, `seraph_helmet`, `seraph_chestplate`, `seraph_leggings`, `seraph_boots` or `mace` |
+| `/seraphic_relics reset_craft <item>` | Lets a unique item be crafted again: `lifestealer`, `golden_reaper`, `sun_staff`, `warden_staff`, `seraph_helmet`, `seraph_chestplate`, `seraph_leggings`, `seraph_boots` or `mace` |
 | `/seraphic_relics hearts <player> <bonus>` | Sets how many hearts a player has above or below the normal 10, from -9 to 10 |
 
 ## Building

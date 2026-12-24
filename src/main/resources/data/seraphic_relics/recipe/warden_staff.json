@@ -1,0 +1,21 @@
+{
+  "type": "seraphic_relics:unique_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ENE",
+    "BCB",
+    "PSP"
+  ],
+  "key": {
+    "E": "minecraft:echo_shard",
+    "N": "minecraft:nether_star",
+    "B": "minecraft:netherite_block",
+    "C": "minecraft:sculk_catalyst",
+    "P": "minecraft:player_head",
+    "S": "minecraft:sculk_shrieker"
+  },
+  "result": {
+    "count": 1,
+    "id": "seraphic_relics:warden_staff"
+  }
+}

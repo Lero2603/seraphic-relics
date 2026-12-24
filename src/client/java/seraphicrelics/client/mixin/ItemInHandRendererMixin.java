@@ -1,7 +1,7 @@
 package seraphicrelics.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import seraphicrelics.SeraphicRelics;
+import seraphicrelics.StaffItem;
 import seraphicrelics.client.StaffArms;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
@@ -20,7 +20,7 @@ public class ItemInHandRendererMixin {
 	@Inject(at = @At("HEAD"), method = "renderItem")
 	private void seraphicrelics$drawStaffArms(LivingEntity entity, ItemStack stack, ItemDisplayContext context, PoseStack poseStack,
 			SubmitNodeCollector collector, int light, CallbackInfo info) {
-		if (context.firstPerson() && stack.is(SeraphicRelics.SUN_STAFF) && entity instanceof AbstractClientPlayer player) {
+		if (context.firstPerson() && stack.getItem() instanceof StaffItem && entity instanceof AbstractClientPlayer player) {
 			HumanoidArm arm = context == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND ? HumanoidArm.RIGHT : HumanoidArm.LEFT;
 			StaffArms.submit(player, arm, poseStack, collector, light);
 		}

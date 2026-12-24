@@ -1,6 +1,5 @@
 package seraphicrelics;
 
-import com.mojang.serialization.Codec;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -11,17 +10,14 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -46,7 +42,7 @@ import org.jspecify.annotations.Nullable;
  * Right click calls a sunbeam down on the place the player looks at, see {@link SunBeam}.
  * Sneaking, the staff carries a villager instead: right click takes one in, right click on a block lets it out.
  */
-public class SunStaffItem extends UniqueItem {
+public class SunStaffItem extends StaffItem {
 	public static final int COOLDOWN_TICKS = 20 * 20;
 	public static final double RANGE = 48;
 
@@ -55,13 +51,8 @@ public class SunStaffItem extends UniqueItem {
 			BuiltInRegistries.DATA_COMPONENT_TYPE, SeraphicRelics.id("carried_villager"),
 			DataComponentType.<CustomData>builder().persistent(CustomData.CODEC).networkSynchronized(CustomData.STREAM_CODEC).build());
 
-	/** Game time of the next strike. Kept on the staff so that neither relogging nor a friend's hands reset the cooldown. */
-	public static final DataComponentType<Long> READY_AT = Registry.register(
-			BuiltInRegistries.DATA_COMPONENT_TYPE, SeraphicRelics.id("ready_at"),
-			DataComponentType.<Long>builder().persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
-
 	public SunStaffItem(Properties properties) {
-		super("sun_staff", ChatFormatting.YELLOW, properties);
+		super("sun_staff", ChatFormatting.YELLOW, COOLDOWN_TICKS, properties);
 	}
 
 	public static void init() {
@@ -165,9 +156,7 @@ public class SunStaffItem extends UniqueItem {
 		if (!(level instanceof ServerLevel serverLevel)) {
 			return InteractionResult.CONSUME;
 		}
-		int left = cooldownLeft(stack, level);
-		if (left > 0) {
-			player.getCooldowns().addCooldown(stack, left);
+		if (isCoolingDown(stack, player)) {
 			return InteractionResult.FAIL;
 		}
 		Vec3 target = findTarget(level, player);
@@ -176,8 +165,7 @@ public class SunStaffItem extends UniqueItem {
 			return InteractionResult.FAIL;
 		}
 		serverLevel.addFreshEntity(new SunBeam(serverLevel, target, player));
-		stack.set(READY_AT, level.getGameTime() + COOLDOWN_TICKS);
-		player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
+		startCooldown(stack, player);
 		return InteractionResult.SUCCESS_SERVER;
 	}
 
@@ -198,27 +186,6 @@ public class SunStaffItem extends UniqueItem {
 		}
 		// A little off the surface, or the block itself would shield everyone from the explosion.
 		return end.add(block.getDirection().getUnitVec3().scale(0.05));
-	}
-
-	private static int cooldownLeft(ItemStack stack, Level level) {
-		long left = stack.getOrDefault(READY_AT, 0L) - level.getGameTime();
-		// A longer wait is impossible: the staff has come from another world.
-		return left > COOLDOWN_TICKS ? 0 : (int) Math.max(0, left);
-	}
-
-	@Override
-	public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-		if (entity instanceof Player player) {
-			int left = cooldownLeft(stack, level);
-			if (left > 0 && !player.getCooldowns().isOnCooldown(stack)) {
-				player.getCooldowns().addCooldown(stack, left);
-			}
-		}
-	}
-
-	@Override
-	public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
-		return false;
 	}
 
 	/** Shimmers while there is a villager inside. */
