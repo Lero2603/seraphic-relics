@@ -2,7 +2,7 @@
   "item.lifestealer.lifestealer": "Lifestealer",
   "item.lifestealer.lifestealer.desc": "Убийство игрока крадёт одно его сердце",
   "item.lifestealer.golden_reaper": "Золотой жнец",
-  "item.lifestealer.golden_reaper.desc": "Каждое убийство игрока повышает остроту (максимум %s)",
+  "item.lifestealer.golden_reaper.desc": "Каждое убийство игрока или сработавший у него тотем повышает остроту (максимум %s)",
   "item.lifestealer.golden_reaper.desc2": "При смене владельца теряет все зачарования",
   "item.lifestealer.wither_blade": "Клинок иссушения",
   "item.lifestealer.wither_blade.desc": "При ударе накладывает иссушение на %s секунд",

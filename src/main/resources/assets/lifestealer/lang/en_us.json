@@ -2,7 +2,7 @@
   "item.lifestealer.lifestealer": "Lifestealer",
   "item.lifestealer.lifestealer.desc": "Killing a player steals one of their hearts",
   "item.lifestealer.golden_reaper": "Golden Reaper",
-  "item.lifestealer.golden_reaper.desc": "Every player kill adds a level of Sharpness (up to %s)",
+  "item.lifestealer.golden_reaper.desc": "Every player kill or popped totem adds a level of Sharpness (up to %s)",
   "item.lifestealer.golden_reaper.desc2": "Loses all enchantments when it changes hands",
   "item.lifestealer.wither_blade": "Wither Blade",
   "item.lifestealer.wither_blade.desc": "Withers its target for %s seconds on hit",

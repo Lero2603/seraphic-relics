@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,7 +28,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 /**
- * Gains one level of Sharpness per player kill. The sword is bound to whoever carries it:
+ * Gains one level of Sharpness per player kill, or per totem of undying it makes a player use up.
+ * The sword is bound to whoever carries it:
  * as soon as it reaches another player's inventory it loses Sharpness and every other enchantment.
  */
 public class GoldenReaperItem extends UniqueSwordItem {
@@ -43,13 +45,20 @@ public class GoldenReaperItem extends UniqueSwordItem {
 
 	public static void init() {
 		ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
-			if (entity instanceof ServerPlayer victim && source.getEntity() instanceof ServerPlayer killer && killer != victim) {
-				ItemStack weapon = source.getWeaponItem();
-				if (weapon != null && weapon.is(Lifestealer.GOLDEN_REAPER)) {
-					sharpen(weapon, killer);
-				}
+			if (entity instanceof ServerPlayer victim) {
+				onLethalHit(victim, source);
 			}
 		});
+	}
+
+	/** Called when a player dies, and when a totem saves them from dying. */
+	public static void onLethalHit(ServerPlayer victim, DamageSource source) {
+		if (source.getEntity() instanceof ServerPlayer killer && killer != victim) {
+			ItemStack weapon = source.getWeaponItem();
+			if (weapon != null && weapon.is(Lifestealer.GOLDEN_REAPER)) {
+				sharpen(weapon, killer);
+			}
+		}
 	}
 
 	private static void sharpen(ItemStack stack, ServerPlayer killer) {
