@@ -51,7 +51,9 @@ public final class HeartManager {
 						.then(Commands.literal("reset_craft")
 								.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.LIFESTEALER))
 								.then(Commands.literal("golden_reaper")
-										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.GOLDEN_REAPER))))
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.GOLDEN_REAPER)))
+								.then(Commands.literal("sun_staff")
+										.executes(ctx -> resetCraft(ctx.getSource(), Lifestealer.SUN_STAFF))))
 						.then(Commands.literal("hearts").then(Commands.argument("player", EntityArgument.player())
 								.then(Commands.argument("bonus", IntegerArgumentType.integer(MIN_BONUS, MAX_BONUS)).executes(ctx -> {
 									ServerPlayer target = EntityArgument.getPlayer(ctx, "player");

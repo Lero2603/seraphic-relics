@@ -7,11 +7,17 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.ToolMaterial;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,6 +56,33 @@ public class Lifestealer implements ModInitializer {
 					.fireResistant()
 					.rarity(Rarity.RARE)));
 
+	public static final ResourceKey<Item> SUN_STAFF_KEY = ResourceKey.create(Registries.ITEM, id("sun_staff"));
+
+	// A weapon for its sunbeam, not for melee: 6 attack damage, -2.8 speed, fire resistant, never breaks.
+	public static final UniqueSwordItem SUN_STAFF = Registry.register(BuiltInRegistries.ITEM, SUN_STAFF_KEY,
+			new SunStaffItem(new Item.Properties()
+					.setId(SUN_STAFF_KEY)
+					.stacksTo(1)
+					.attributes(ItemAttributeModifiers.builder()
+							.add(Attributes.ATTACK_DAMAGE, new AttributeModifier(Item.BASE_ATTACK_DAMAGE_ID, 5, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+							.add(Attributes.ATTACK_SPEED, new AttributeModifier(Item.BASE_ATTACK_SPEED_ID, -2.8, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
+							.build())
+					.fireResistant()
+					.rarity(Rarity.EPIC)));
+
+	public static final ResourceKey<EntityType<?>> SUN_BEAM_KEY = ResourceKey.create(Registries.ENTITY_TYPE, id("sun_beam"));
+
+	public static final EntityType<SunBeam> SUN_BEAM = Registry.register(BuiltInRegistries.ENTITY_TYPE, SUN_BEAM_KEY,
+			EntityType.Builder.<SunBeam>of(SunBeam::new, MobCategory.MISC)
+					.noLootTable()
+					.noSave()
+					.noSummon()
+					.fireImmune()
+					.sized(0, 0)
+					.clientTrackingRange(16)
+					.updateInterval(Integer.MAX_VALUE)
+					.build(SUN_BEAM_KEY));
+
 	public static final RecipeSerializer<LifestealerRecipe> UNIQUE_SHAPED = Registry.register(
 			BuiltInRegistries.RECIPE_SERIALIZER, id("unique_shaped"), new LifestealerRecipe.Serializer());
 
@@ -58,8 +91,9 @@ public class Lifestealer implements ModInitializer {
 		HeartManager.init();
 		HeadDrops.init();
 		GoldenReaperItem.init();
+		SunStaffItem.init();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
-				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE));
+				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE, SUN_STAFF));
 		LOGGER.info("Lifestealer loaded");
 	}
 

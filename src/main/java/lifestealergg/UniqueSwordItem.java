@@ -11,7 +11,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
-/** A sword that can be crafted only once per world; the first craft is announced to everyone. */
+/** A weapon that can be crafted only once per world; the first craft is announced to everyone. */
 public class UniqueSwordItem extends Item {
 	private final SavedDataType<LifestealerState> stateType;
 	private final String messagePrefix;

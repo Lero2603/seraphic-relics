@@ -12,7 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Particles and sounds of the swords' hits. Purely visual: they are sent by the server and change nothing in combat. */
+/** Particles and sounds of the weapons. Purely visual: they are sent by the server and change nothing in combat. */
 public final class HitEffects {
 	private static final int BLOOD = 0xD0122A;
 	private static final int BRIGHT_BLOOD = 0xFF4A54;
@@ -21,6 +21,8 @@ public final class HitEffects {
 	private static final int RUNE = 0x5CFFE2;
 	private static final int VIOLET = 0xB03EF6;
 	private static final int DARK_VIOLET = 0x3A1450;
+	private static final int SUN = 0xFFB020;
+	private static final int SUN_CORE = 0xFFF3B0;
 
 	private HitEffects() {
 	}
@@ -100,6 +102,49 @@ public final class HitEffects {
 		sound(level, target, SoundEvents.WITHER_SHOOT, 0.25F, 0.7F);
 	}
 
+	/** A burning ring closes in on the place the sunbeam is about to hit. progress: from 0 to 1. */
+	public static void sunCharge(ServerLevel level, Vec3 pos, double radius, double progress) {
+		double ring = radius * (1 - progress);
+		int steps = 28;
+		for (int i = 0; i < steps; i++) {
+			double angle = (i + progress * 4) * Math.PI * 2 / steps;
+			Vec3 point = pos.add(Math.cos(angle) * ring, 0.15, Math.sin(angle) * ring);
+			sendFar(level, new DustParticleOptions(i % 4 == 0 ? SUN_CORE : SUN, 1.6F), point, 1, 0, 0);
+		}
+		if (progress < 0.1) {
+			level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.BEACON_ACTIVATE, SoundSource.PLAYERS, 3, 1.6F);
+		}
+	}
+
+	/** The sunbeam hits: a blast in the middle and a wave of fire up to the edge of the explosion. */
+	public static void sunStrike(ServerLevel level, Vec3 pos, double radius) {
+		sendFar(level, ParticleTypes.EXPLOSION_EMITTER, pos.add(0, 1, 0), 1, 0, 0);
+		sendFar(level, ParticleTypes.LAVA, pos.add(0, 0.5, 0), 40, 1.5, 0);
+		sendFar(level, ParticleTypes.END_ROD, pos.add(0, 2, 0), 80, 1.5, 0.25);
+		int steps = 72;
+		for (int i = 0; i < steps; i++) {
+			double angle = i * Math.PI * 2 / steps;
+			// With no count the offsets are the direction of the flight.
+			level.sendParticles(ParticleTypes.FLAME, true, false, pos.x, pos.y + 0.3, pos.z, 0,
+					Math.cos(angle), 0.05, Math.sin(angle), radius / 14);
+			Vec3 edge = pos.add(Math.cos(angle) * radius, 0.2, Math.sin(angle) * radius);
+			sendFar(level, new DustParticleOptions(SUN, 2), edge, 1, 0.1, 0);
+		}
+		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.PLAYERS, 5, 0.8F);
+		level.playSound(null, pos.x, pos.y, pos.z, SoundEvents.TRIDENT_THUNDER.value(), SoundSource.PLAYERS, 4, 1.3F);
+	}
+
+	/** A villager turns into light that flows into the staff, or out of it. */
+	public static void sunCarry(ServerLevel level, LivingEntity from, LivingEntity to) {
+		RandomSource random = level.getRandom();
+		for (int i = 0; i < 40; i++) {
+			Vec3 start = from.position().add((random.nextDouble() - 0.5) * 0.8, random.nextDouble() * from.getBbHeight(), (random.nextDouble() - 0.5) * 0.8);
+			Vec3 end = to.position().add((random.nextDouble() - 0.5) * 0.5, (0.3 + random.nextDouble() * 0.6) * to.getBbHeight(), (random.nextDouble() - 0.5) * 0.5);
+			send(level, new TrailParticleOption(end, i % 3 == 0 ? SUN_CORE : SUN, 8 + random.nextInt(12)), start);
+		}
+		sound(level, to, SoundEvents.ILLUSIONER_MIRROR_MOVE, 1, 1.3F);
+	}
+
 	/** Middle of the target's side that faces the attacker. */
 	private static Vec3 frontOf(LivingEntity target, LivingEntity attacker) {
 		return target.position().add(0, target.getBbHeight() * 0.55, 0)
@@ -118,6 +163,11 @@ public final class HitEffects {
 
 	private static void send(ServerLevel level, ParticleOptions particle, Vec3 pos) {
 		level.sendParticles(particle, pos.x, pos.y, pos.z, 1, 0, 0, 0, 0);
+	}
+
+	/** Like send, but seen from any distance: the staff strikes farther than particles normally reach. */
+	private static void sendFar(ServerLevel level, ParticleOptions particle, Vec3 pos, int count, double spread, double speed) {
+		level.sendParticles(particle, true, false, pos.x, pos.y, pos.z, count, spread, spread, spread, speed);
 	}
 
 	private static void sound(ServerLevel level, LivingEntity target, SoundEvent sound, float volume, float pitch) {

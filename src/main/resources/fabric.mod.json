@@ -3,7 +3,7 @@
 	"id": "lifestealer",
 	"version": "${version}",
 	"name": "Lifestealer",
-	"description": "Adds the Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Also adds the Golden Reaper, which gains Sharpness with every player kill or enemy totem used up and loses all enchantments when it changes hands. Each of these two swords can be crafted only once per world. The Wither Blade withers its targets and can be crafted any number of times.",
+	"description": "Adds the Lifestealer sword: kill a player with it to steal one of their hearts. Players drop their head on death; two heads are needed to craft the sword. Also adds the Golden Reaper, which gains Sharpness with every player kill or enemy totem used up and loses all enchantments when it changes hands. The Staff of the Sun calls down an exploding sunbeam and carries villagers. Each of these three weapons can be crafted only once per world. The Wither Blade withers its targets and can be crafted any number of times.",
 	"authors": [
 		"Lero2603"
 	],
