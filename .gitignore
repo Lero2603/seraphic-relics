@@ -44,3 +44,6 @@ lifestealer-template-1.21.11.zip
 
 # downloaded CI artifacts
 ci-artifacts/
+
+# python
+__pycache__/

@@ -28,6 +28,7 @@ public class WitherBladeItem extends Item {
 		MobEffectInstance current = target.getEffect(MobEffects.WITHER);
 		int phase = current == null || current.isInfiniteDuration() ? 0 : current.getDuration() % WITHER_INTERVAL;
 		target.addEffect(new MobEffectInstance(MobEffects.WITHER, WITHER_TICKS + phase), attacker);
+		HitEffects.witherBlade(target);
 	}
 
 	@Override

@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -53,13 +54,17 @@ public class GoldenReaperItem extends UniqueSwordItem {
 
 	private static void sharpen(ItemStack stack, ServerPlayer killer) {
 		bindTo(stack, killer);
-		Holder<Enchantment> sharpness = killer.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
+		Holder<Enchantment> sharpness = sharpness(killer);
 		int level = stack.getEnchantments().getLevel(sharpness);
 		if (level >= MAX_SHARPNESS) {
 			return;
 		}
 		stack.enchant(sharpness, level + 1);
 		killer.displayClientMessage(Component.translatable("message.golden_reaper.sharpened", level + 1, MAX_SHARPNESS).withStyle(ChatFormatting.GOLD), false);
+	}
+
+	private static Holder<Enchantment> sharpness(Entity entity) {
+		return entity.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SHARPNESS);
 	}
 
 	/** Makes the player the owner, wiping the enchantments if the sword belonged to somebody else. */
@@ -94,6 +99,12 @@ public class GoldenReaperItem extends UniqueSwordItem {
 				&& !enchantment.is(Enchantments.SMITE)
 				&& !enchantment.is(Enchantments.BANE_OF_ARTHROPODS)
 				&& super.canBeEnchantedWith(stack, enchantment, context);
+	}
+
+	@Override
+	public void hurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+		super.hurtEnemy(stack, target, attacker);
+		HitEffects.goldenReaper(target, attacker, stack.getEnchantments().getLevel(sharpness(attacker)));
 	}
 
 	@Override
