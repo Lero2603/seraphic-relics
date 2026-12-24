@@ -1,0 +1,21 @@
+{
+  "type": "seraphic_relics:unique_shaped",
+  "category": "equipment",
+  "pattern": [
+    "INI",
+    "TST",
+    "PHP"
+  ],
+  "key": {
+    "I": "minecraft:netherite_ingot",
+    "N": "minecraft:nether_star",
+    "T": "minecraft:totem_of_undying",
+    "S": "minecraft:netherite_sword",
+    "P": "minecraft:player_head",
+    "H": "minecraft:heart_of_the_sea"
+  },
+  "result": {
+    "count": 1,
+    "id": "seraphic_relics:lifestealer"
+  }
+}

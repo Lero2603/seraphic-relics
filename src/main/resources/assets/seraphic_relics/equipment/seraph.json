@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "seraphic_relics:seraph"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "seraphic_relics:seraph"
+      }
+    ]
+  }
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from PIL import Image
 
-ASSETS = Path("src/main/resources/assets/lifestealer")
+ASSETS = Path("src/main/resources/assets/seraphic_relics")
 TEXTURES = ASSETS / "textures"
 COLORS = {
     "K": (20, 17, 24), "k": (10, 8, 12),  # outline, inside of the helmet
@@ -160,7 +160,7 @@ def extrude(rows):
 
 def export(name, texture, elements):
     save(texture, f"item/seraph_{name}.png")
-    path = f"lifestealer:item/seraph_{name}"
+    path = f"seraphic_relics:item/seraph_{name}"
     model = {"textures": {"0": path, "particle": path}, "elements": elements}
     (ASSETS / f"models/item/seraph_{name}.json").write_text(json.dumps(model) + "\n", newline="\n")
     item = {"model": {"type": "minecraft:model", "model": path}}

@@ -11,7 +11,7 @@ from typing import NamedTuple
 import numpy as np
 from PIL import Image
 
-ASSETS = Path("src/main/resources/assets/lifestealer")
+ASSETS = Path("src/main/resources/assets/seraphic_relics")
 TEX = 256         # texture side, pixels
 PPU = 6           # texture pixels per model unit
 CELL = 2          # box grid step in texture pixels
@@ -215,7 +215,7 @@ def export(name, relief, palette, transforms):
     h, mat, glow = relief.h, relief.mat, relief.glow
     Image.fromarray(paint(h, mat, glow, palette)[::-1]).save(ASSETS / f"textures/item/{name}.png", optimize=True)
     elements = build(h, glow)
-    texture = f"lifestealer:item/{name}"
+    texture = f"seraphic_relics:item/{name}"
     model = {"gui_light": "front", "textures": {"0": texture, "particle": texture}, "display": transforms, "elements": elements}
     path = ASSETS / f"models/item/{name}.json"
     path.write_text(json.dumps(model, separators=(",", ":")) + "\n", newline="\n")

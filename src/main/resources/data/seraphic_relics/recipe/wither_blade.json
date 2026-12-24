@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "KIK",
+    "OSO",
+    "OGO"
+  ],
+  "key": {
+    "K": "minecraft:wither_skeleton_skull",
+    "I": "minecraft:netherite_ingot",
+    "O": "minecraft:crying_obsidian",
+    "S": "minecraft:netherite_sword",
+    "G": "minecraft:ghast_tear"
+  },
+  "result": {
+    "count": 1,
+    "id": "seraphic_relics:wither_blade"
+  }
+}

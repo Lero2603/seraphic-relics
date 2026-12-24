@@ -104,10 +104,10 @@ def main():
         icon = round(20.4 * (0.66 + 0.34 * level / MAX_LEVEL) / (top - bottom), 3)
         export(name, sculpt(level), PALETTE,
                display(third=0.77, first=0.5, gui=icon, ground=0.34, fixed=0.5, grip=15.7, middle=(top + bottom) / 2 - 8))
-        entries.append({"threshold": level, "model": {"type": "minecraft:model", "model": f"lifestealer:item/{name}"}})
+        entries.append({"threshold": level, "model": {"type": "minecraft:model", "model": f"seraphic_relics:item/{name}"}})
     (ASSETS / "items/golden_reaper.json").write_text(json.dumps({"model": {
         "type": "minecraft:range_dispatch",
-        "property": "lifestealer:sharpness",
+        "property": "seraphic_relics:sharpness",
         "entries": entries[1:],
         "fallback": entries[0]["model"],
     }}, indent=2) + "\n", encoding="utf-8", newline="\n")

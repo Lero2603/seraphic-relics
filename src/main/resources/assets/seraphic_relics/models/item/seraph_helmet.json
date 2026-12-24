@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "seraphic_relics:item/seraph_helmet"
+  }
+}

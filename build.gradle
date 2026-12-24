@@ -15,7 +15,7 @@ loom {
 	splitEnvironmentSourceSets()
 
 	mods {
-		"lifestealer" {
+		"seraphic_relics" {
 			sourceSet sourceSets.main
 			sourceSet sourceSets.client
 		}
@@ -25,7 +25,7 @@ loom {
 fabricApi {
 	configureDataGeneration {
 		client = true
-		modId = "lifestealer"
+		modId = "seraphic_relics"
 	}
 }
 

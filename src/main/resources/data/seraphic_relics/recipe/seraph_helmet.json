@@ -1,0 +1,21 @@
+{
+  "type": "seraphic_relics:unique_shaped",
+  "category": "equipment",
+  "pattern": [
+    "NDN",
+    "BHB",
+    "PCP"
+  ],
+  "key": {
+    "N": "minecraft:nether_star",
+    "D": "minecraft:dragon_head",
+    "B": "minecraft:netherite_block",
+    "H": "minecraft:netherite_helmet",
+    "P": "minecraft:player_head",
+    "C": "minecraft:heavy_core"
+  },
+  "result": {
+    "count": 1,
+    "id": "seraphic_relics:seraph_helmet"
+  }
+}

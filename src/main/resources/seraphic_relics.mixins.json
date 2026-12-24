@@ -1,0 +1,17 @@
+{
+	"required": true,
+	"package": "seraphicrelics.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"CrafterBlockMixin",
+		"ExampleMixin",
+		"ItemMixin",
+		"LivingEntityMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}

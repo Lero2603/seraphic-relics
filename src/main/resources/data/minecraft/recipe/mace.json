@@ -1,0 +1,16 @@
+{
+  "type": "seraphic_relics:unique_shaped",
+  "category": "equipment",
+  "pattern": [
+    " # ",
+    " I "
+  ],
+  "key": {
+    "#": "minecraft:heavy_core",
+    "I": "minecraft:breeze_rod"
+  },
+  "result": {
+    "count": 1,
+    "id": "minecraft:mace"
+  }
+}

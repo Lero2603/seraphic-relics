@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "lifestealer:lifestealer",
-    "lifestealer:golden_reaper",
-    "lifestealer:wither_blade"
+    "seraphic_relics:lifestealer",
+    "seraphic_relics:golden_reaper",
+    "seraphic_relics:wither_blade"
   ]
 }
