@@ -21,11 +21,7 @@ A sword with 9 attack damage. Killing a player with it steals one of their heart
 
 <details><summary>Recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Netherite ingot | Nether star | Netherite ingot |
-| Totem of undying | Netherite sword | Totem of undying |
-| Player head | Heart of the sea | Player head |
+<img src="docs/recipes/lifestealer.png" alt="Lifestealer recipe, row by row: Netherite ingot, Nether star, Netherite ingot; Totem of undying, Netherite sword, Totem of undying; Player head, Heart of the sea, Player head" width="460">
 
 </details>
 
@@ -35,11 +31,7 @@ A sword with 8 attack damage. Every player killed with it, and every totem it ma
 
 <details><summary>Recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Enchanted golden apple | Nether star | Enchanted golden apple |
-| Netherite block | Netherite sword | Netherite block |
-| Player head | Dragon head | Player head |
+<img src="docs/recipes/golden_reaper.png" alt="Golden Reaper recipe, row by row: Enchanted golden apple, Nether star, Enchanted golden apple; Netherite block, Netherite sword, Netherite block; Player head, Dragon head, Player head" width="460">
 
 </details>
 
@@ -52,11 +44,7 @@ Once per world.
 
 <details><summary>Recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Enchanted golden apple | Nether star | Enchanted golden apple |
-| Netherite ingot | Beacon | Netherite ingot |
-| Player head | Blaze rod | Player head |
+<img src="docs/recipes/sun_staff.png" alt="Staff of the Sun recipe, row by row: Enchanted golden apple, Nether star, Enchanted golden apple; Netherite ingot, Beacon, Netherite ingot; Player head, Blaze rod, Player head" width="460">
 
 </details>
 
@@ -69,11 +57,7 @@ Once per world.
 
 <details><summary>Recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Echo shard | Nether star | Echo shard |
-| Netherite block | Sculk catalyst | Netherite block |
-| Player head | Sculk shrieker | Player head |
+<img src="docs/recipes/warden_staff.png" alt="Staff of the Warden recipe, row by row: Echo shard, Nether star, Echo shard; Netherite block, Sculk catalyst, Netherite block; Player head, Sculk shrieker, Player head" width="460">
 
 </details>
 
@@ -83,11 +67,7 @@ A sword with 9 attack damage that withers its target for 10 seconds. It can be c
 
 <details><summary>Recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Wither skeleton skull | Netherite ingot | Wither skeleton skull |
-| Crying obsidian | Netherite sword | Crying obsidian |
-| Crying obsidian | Ghast tear | Crying obsidian |
+<img src="docs/recipes/wither_blade.png" alt="Wither Blade recipe, row by row: Wither skeleton skull, Netherite ingot, Wither skeleton skull; Crying obsidian, Netherite sword, Crying obsidian; Crying obsidian, Ghast tear, Crying obsidian" width="460">
 
 </details>
 
@@ -104,47 +84,38 @@ Each piece has one more point of armor, toughness and knockback resistance than 
 
 <details><summary>Helmet recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Nether star | Dragon head | Nether star |
-| Netherite block | Netherite helmet | Netherite block |
-| Player head | Heavy core | Player head |
+<img src="docs/recipes/seraph_helmet.png" alt="Seraph helmet recipe, row by row: Nether star, Dragon head, Nether star; Netherite block, Netherite helmet, Netherite block; Player head, Heavy core, Player head" width="460">
 
 </details>
 
 <details><summary>Chestplate recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Enchanted golden apple | Beacon | Enchanted golden apple |
-| Netherite block | Netherite chestplate | Netherite block |
-| Totem of undying | Heart of the sea | Totem of undying |
+<img src="docs/recipes/seraph_chestplate.png" alt="Seraph chestplate recipe, row by row: Enchanted golden apple, Beacon, Enchanted golden apple; Netherite block, Netherite chestplate, Netherite block; Totem of undying, Heart of the sea, Totem of undying" width="460">
 
 </details>
 
 <details><summary>Leggings recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Netherite block | Conduit | Netherite block |
-| Enchanted golden apple | Netherite leggings | Enchanted golden apple |
-| Echo shard | Nether star | Echo shard |
+<img src="docs/recipes/seraph_leggings.png" alt="Seraph leggings recipe, row by row: Netherite block, Conduit, Netherite block; Enchanted golden apple, Netherite leggings, Enchanted golden apple; Echo shard, Nether star, Echo shard" width="460">
 
 </details>
 
 <details><summary>Boots recipe</summary>
 
-| | | |
-|:-:|:-:|:-:|
-| Netherite block | Elytra | Netherite block |
-| Nether star | Netherite boots | Nether star |
-| Breeze rod | Recovery compass | Breeze rod |
+<img src="docs/recipes/seraph_boots.png" alt="Seraph boots recipe, row by row: Netherite block, Elytra, Netherite block; Nether star, Netherite boots, Nether star; Breeze rod, Recovery compass, Breeze rod" width="460">
 
 </details>
 
 ## Changes to vanilla
 
 - **Mace:** it has its usual recipe but can be crafted only once per world. Combining two damaged maces still works.
+
+  <details><summary>Recipe</summary>
+
+  <img src="docs/recipes/mace.png" alt="Mace recipe: a heavy core above a breeze rod" width="460">
+
+  </details>
+
 - **Player heads:** players drop their head whenever they die, even with `keepInventory`. Several recipes need player heads.
 
 ## Commands
