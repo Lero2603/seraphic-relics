@@ -269,26 +269,41 @@ def chests():
 ARMOR = {"head": "helmet", "chest": "chestplate", "legs": "leggings", "feet": "boots"}
 
 # For every floor: the chance of each piece of armor, its materials with weights, and the level of Protection.
+# Armor counts for more than health here: a full set of diamond with Protection III takes about five sixths of a hit.
+# So the upper floors are hard because of their weapons and numbers; the hits that a mob takes grow slowly: about 5, 9, 10, 11 and 13.
 FLOORS = {
     1: dict(chance=0.65, armor={"leather": 3, "chainmail": 4, "golden": 2, "iron": 1}, protection=0,
             swords={"stone_sword": 3, "iron_sword": 2}, sharpness=0, power=0, axe=("iron_axe", 0)),
     2: dict(chance=0.75, armor={"chainmail": 3, "iron": 5}, protection=1,
             swords={"iron_sword": 4, "iron_axe": 1}, sharpness=1, power=1, axe=("iron_axe", 0)),
-    3: dict(chance=0.85, armor={"iron": 5, "diamond": 2}, protection=2,
+    3: dict(chance=0.7, armor={"iron": 6, "diamond": 1}, protection=1,
             swords={"iron_sword": 3, "diamond_sword": 2}, sharpness=1, power=2, axe=("iron_axe", 2)),
-    4: dict(chance=0.92, armor={"iron": 1, "diamond": 5}, protection=2,
+    4: dict(chance=0.7, armor={"iron": 4, "diamond": 1}, protection=1,
             swords={"diamond_sword": 3, "diamond_axe": 1}, sharpness=2, power=3, axe=("diamond_axe", 1)),
-    5: dict(chance=0.97, armor={"diamond": 4, "netherite": 1}, protection=3,
+    5: dict(chance=0.75, armor={"iron": 3, "diamond": 2}, protection=1,
             swords={"diamond_sword": 3, "netherite_sword": 1}, sharpness=3, power=4, axe=("diamond_axe", 3)),
 }
 
 
+# The wither skeletons that the boss calls: they are few, so they keep the heavy armor.
+BOSS_GUARD = {**FLOORS[5], "chance": 0.97, "armor": {"diamond": 4, "netherite": 1}, "protection": 3}
+
+
+def armor_of(f):
+    return [pool(1, *[enchanted(f"{material}_{piece}", weight, protection=f["protection"]) for material, weight in f["armor"].items()],
+                 chance=f["chance"]) for piece in ARMOR.values()]
+
+
+def melee_of(f):
+    return pool(1, *[enchanted(n, w, sharpness=f["sharpness"]) for n, w in f["swords"].items()])
+
+
 def equipment():
+    table("equipment/citadel/boss_guard_melee", *armor_of(BOSS_GUARD), melee_of(BOSS_GUARD), kind="equipment")
     for floor, f in FLOORS.items():
-        armor = [pool(1, *[enchanted(f"{material}_{piece}", weight, protection=f["protection"]) for material, weight in f["armor"].items()],
-                      chance=f["chance"]) for piece in ARMOR.values()]
+        armor = armor_of(f)
         path = f"equipment/citadel/floor_{floor}"
-        table(path + "_melee", *armor, pool(1, *[enchanted(n, w, sharpness=f["sharpness"]) for n, w in f["swords"].items()]), kind="equipment")
+        table(path + "_melee", *armor, melee_of(f), kind="equipment")
         table(path + "_bow", *armor, pool(1, enchanted("bow", power=f["power"])), kind="equipment")
         table(path + "_axe", pool(1, enchanted(f["axe"][0], sharpness=f["axe"][1])), kind="equipment")
         table(path + "_crossbow", pool(1, enchanted("crossbow", quick_charge=max(0, floor - 2))), kind="equipment")
@@ -313,14 +328,14 @@ def spawners():
         "floor_1_ranged": [mob("skeleton", 1, 1, 22, None, "bow")],
         "floor_2_melee": [mob("husk", 4, 2, 32, 4, "melee"), mob("cave_spider", 1, 2, 22, 3)],
         "floor_2_ranged": [mob("stray", 1, 2, 28, None, "bow"), mob("bogged", 1, 2, 28, None, "bow")],
-        "floor_3_melee": [mob("vindicator", 2, 3, 36, 5, "axe"), mob("zombie", 3, 3, 40, 5, "melee", 0.25)],
-        "floor_3_ranged": [mob("pillager", 3, 3, 36, None, "crossbow"), mob("witch", 1, 3, 40)],
-        "floor_4_melee": [mob("wither_skeleton", 3, 4, 45, 5, "melee"),
-                          mob("piglin_brute", 1, 4, 55, 6, "melee", IsImmuneToZombification=True)],
-        "floor_4_ranged": [mob("blaze", 2, 4, 36, 7), mob("skeleton", 2, 4, 40, None, "bow")],
-        "floor_5_melee": [mob("wither_skeleton", 3, 5, 60, 7, "melee", 0.28), mob("vindicator", 1, 5, 60, 6, "axe", 0.38),
-                          mob("husk", 2, 5, 65, 7, "melee", 0.27)],
-        "floor_5_ranged": [mob("stray", 3, 5, 55, None, "bow"), mob("evoker", 1, 5, 40)],
+        "floor_3_melee": [mob("vindicator", 2, 3, 32, 5, "axe"), mob("zombie", 3, 3, 36, 5, "melee", 0.25)],
+        "floor_3_ranged": [mob("pillager", 3, 3, 30, None, "crossbow"), mob("witch", 1, 3, 34)],
+        "floor_4_melee": [mob("wither_skeleton", 3, 4, 40, 5, "melee"),
+                          mob("piglin_brute", 1, 4, 46, 6, "melee", IsImmuneToZombification=True)],
+        "floor_4_ranged": [mob("blaze", 2, 4, 30, 7), mob("skeleton", 2, 4, 34, None, "bow")],
+        "floor_5_melee": [mob("wither_skeleton", 3, 5, 44, 7, "melee", 0.28), mob("vindicator", 1, 5, 40, 6, "axe", 0.38),
+                          mob("husk", 2, 5, 44, 7, "melee", 0.27)],
+        "floor_5_ranged": [mob("stray", 3, 5, 36, None, "bow"), mob("evoker", 1, 5, 32)],
     }
     # Smaller waves for the side rooms and the terrace: cramped rooms, and there are several of them.
     for floor in range(1, 6):

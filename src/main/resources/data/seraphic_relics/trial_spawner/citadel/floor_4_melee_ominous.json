@@ -13,7 +13,7 @@
           "attributes": [
             {
               "id": "minecraft:max_health",
-              "base": 45.0
+              "base": 40.0
             },
             {
               "id": "minecraft:follow_range",
@@ -39,7 +39,7 @@
           "attributes": [
             {
               "id": "minecraft:max_health",
-              "base": 55.0
+              "base": 46.0
             },
             {
               "id": "minecraft:follow_range",

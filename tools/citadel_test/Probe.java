@@ -161,6 +161,42 @@ public class Probe implements ModInitializer {
 		return pl;
 	}
 
+	static Map<UUID, int[]> keys = new HashMap<>();
+	static BlockPos sp, control; static int spawned, before; static Set<UUID> wave = new HashSet<>();
+	static TrialSpawnerBlockEntity at(BlockPos p) { return (TrialSpawnerBlockEntity) level.getBlockEntity(p); }
+	static String state(BlockPos p) { return at(p).getState().getSerializedName(); }
+	static void check(boolean ok, String what) { log("%s %s", ok ? "ok" : "FAIL", what); }
+	static void later() { var d = (net.minecraft.world.level.storage.ServerLevelData) level.getLevelData(); d.setGameTime(d.getGameTime() + 100000); }
+	static net.minecraft.nbt.CompoundTag data(BlockPos p) { return at(p).saveWithFullMetadata(level.registryAccess()); }
+	static void reload(BlockPos p, net.minecraft.nbt.CompoundTag tag) { var s = level.getBlockState(p); level.removeBlockEntity(p); level.setBlockEntity(BlockEntity.loadStatic(p, s, tag, level.registryAccess())); }
+
+	/** A defeated spawner stays defeated; the control is a spawner of the trial chambers, which must keep the vanilla behaviour. */
+	static void respawn(MinecraftServer s) {
+		if (t == 20) {
+			sp = BlockPos.betweenClosedStream(box.minX(), box.minY() + 1, box.minZ(), box.maxX(), box.minY() + 1, box.maxZ()).filter(p -> level.getBlockState(p).is(Blocks.TRIAL_SPAWNER)).map(BlockPos::immutable).findFirst().get();
+			player = join(s, Vec3.atBottomCenterOf(sp.east())); control = new BlockPos(sp.getX(), box.maxY() + 30, sp.getZ());
+			level.setBlockAndUpdate(control, Blocks.TRIAL_SPAWNER.defaultBlockState());
+			var tag = new net.minecraft.nbt.CompoundTag(); tag.putString("normal_config", "minecraft:trial_chamber/melee/zombie/normal"); tag.putString("ominous_config", "minecraft:trial_chamber/melee/zombie/ominous");
+			at(control).loadWithComponents(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess(), tag));
+		}
+		if (t < 20) return;
+		player.setHealth(1000);
+		var mine = data(sp).read("current_mobs", UUIDUtil.CODEC_SET).orElse(Set.of()); wave.addAll(mine);
+		for (Mob m : level.getEntitiesOfClass(Mob.class, new AABB(sp).inflate(8), m -> !(m instanceof HighEvoker))) { if (!mine.contains(m.getUUID()) && !wave.contains(m.getUUID()) && known.add(m.getUUID())) log("not from this spawner: %s at t %d", m.getType().toShortString(), t); if (m.tickCount > 20 && floor != 1) m.kill(level); }
+		int total = data(sp).getIntOr("total_mobs_spawned", 0);
+		// The player dies in the middle of the wave and comes back much later.
+		if (floor == 0 && total >= 2) { floor = 1; before = total; player.teleportTo(sp.getX() + .5, box.maxY() + 60, sp.getZ() + .5); player.setNoGravity(true); player.setGameMode(GameType.SPECTATOR); later(); reload(sp, data(sp)); fangs = t; log("left the wave at %d mobs, state %s", total, state(sp)); }
+		if (floor == 1 && t == fangs + 200) { check(total >= before, "unfinished wave keeps its progress: " + before + " -> " + total + ", " + state(sp)); player.setGameMode(GameType.SURVIVAL); player.setNoGravity(false); player.teleportTo(sp.getX() + 1.5, sp.getY(), sp.getZ() + .5); floor = 2; }
+		if (floor == 2 && state(sp).equals("cooldown")) { floor = 3; fangs = t; spawned = data(sp).getIntOr("total_mobs_spawned", -1); before = wave.size(); log("defeated after %d mobs", before);
+			level.setBlockAndUpdate(control, level.getBlockState(control).setValue(TrialSpawnerBlock.STATE, net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState.COOLDOWN)); later(); }
+		if (floor == 3 && t == fangs + 200) { check(state(sp).equals("cooldown") && wave.size() == before, "after the cooldown: " + state(sp) + ", mobs " + wave.size()); check(!state(control).equals("cooldown"), "control after the cooldown: " + state(control));
+			level.setBlockAndUpdate(control, level.getBlockState(control).setValue(TrialSpawnerBlock.STATE, net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerState.COOLDOWN));
+			player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.TRIAL_OMEN, 100000)); }
+		if (floor == 3 && t == fangs + 400) { check(state(sp).equals("cooldown") && wave.size() == before, "with Trial Omen: " + state(sp) + ", mobs " + wave.size()); reload(sp, data(sp)); }
+		if (floor == 3 && t == fangs + 600) { check(state(sp).equals("cooldown") && wave.size() == before, "after a reload: " + state(sp) + ", mobs " + wave.size()); log("DONE"); s.halt(false); }
+		if (t > 6000) { log("FAIL stuck at step %d, state %s, mobs %d", floor, state(sp), total); s.halt(false); }
+	}
+
 	static HighEvoker boss; static LivingEntity target; static int floor = 0; static Map<String, int[]> stats = new TreeMap<>(); static Set<UUID> known = new HashSet<>();
 	static int fangs, vexes, guards, blinks; static Vec3 last; static float lost; static Set<Integer> seenIds = new HashSet<>(); static List<ServerPlayer> all = new ArrayList<>();
 	static ServerBossEvent bar(HighEvoker b) throws Exception { var f = HighEvoker.class.getDeclaredField("bossBar"); f.setAccessible(true); return (ServerBossEvent) f.get(b); }
@@ -169,6 +205,7 @@ public class Probe implements ModInitializer {
 		t++;
 		if (MODE.equals("world")) { if (t == 30) { loot(); survey(); dump(); } if (t == 40) { log("DONE"); s.halt(false); } return; }
 		if (t == 1) { s.setDifficulty(Difficulty.HARD, true); s.tickRateManager().setTickRate(200); }
+		if (MODE.equals("respawn")) { respawn(s); return; }
 		if (MODE.equals("misc")) {
 			if (t == 20) {
 				boss = level.getEntitiesOfClass(HighEvoker.class, AABB.of(box)).get(0);
@@ -188,7 +225,7 @@ public class Probe implements ModInitializer {
 		if (MODE.equals("mobs")) {
 			// one player in the middle of the way between the spawners, floor after floor
 			int per = 500;
-			if (t % per == 20) { floor++; if (floor > 5) { stats.forEach((k, v) -> log("%s: %d mobs, avg armor pieces %.2f, with any armor %d, max health %d", k, v[0], v[1] / (double) v[0], v[2], v[3])); log("DONE"); s.halt(false); return; }
+			if (t % per == 20) { floor++; if (floor > 5) { stats.forEach((k, v) -> log("%s: %d mobs, avg armor pieces %.2f, with any armor %d, max health %d, avg hits of 7 to kill %.1f", k, v[0], v[1] / (double) v[0], v[2], v[3], v[4] / (double) Math.max(1, v[5]))); log("DONE"); s.halt(false); return; }
 				if (player == null) player = join(s, Vec3.ZERO); }
 			if (floor == 0) return;
 			var spots = BlockPos.betweenClosedStream(box.minX(), box.minY() + floor * 8 - 7, box.minZ(), box.maxX(), box.minY() + floor * 8 - 7, box.maxZ()).filter(p -> level.getBlockState(p).is(Blocks.TRIAL_SPAWNER)).map(BlockPos::immutable).toList();
@@ -197,9 +234,10 @@ public class Probe implements ModInitializer {
 			for (Mob m : level.getEntitiesOfClass(Mob.class, AABB.of(box), m -> !(m instanceof HighEvoker))) if (known.add(m.getUUID())) {
 				if (m instanceof Vex) continue;
 				int a = 0; for (EquipmentSlot e : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) if (!m.getItemBySlot(e).isEmpty()) a++;
-				int[] v = stats.computeIfAbsent("floor " + floor + " " + m.getType().toShortString() + " " + BuiltInRegistries.ITEM.getKey(m.getMainHandItem().getItem()).getPath().replaceAll("^(stone|iron|diamond|netherite)_", ""), k -> new int[4]);
+				int[] v = stats.computeIfAbsent("floor " + floor + " " + m.getType().toShortString() + " " + BuiltInRegistries.ITEM.getKey(m.getMainHandItem().getItem()).getPath().replaceAll("^(stone|iron|diamond|netherite)_", ""), k -> new int[6]); keys.put(m.getUUID(), v);
 				v[0]++; v[1] += a; if (a > 0) v[2]++; v[3] = Math.max(v[3], (int) m.getMaxHealth());
-			} else if (m.tickCount > 60) { m.kill(level); }
+			} else if (m.tickCount > 60 && m.isAlive()) { m.setHealth(m.getMaxHealth()); int n = 0; while (m.isAlive() && n < 500) { m.invulnerableTime = 0; m.hurtServer(level, level.damageSources().playerAttack(player), 7); n++; }
+				int[] v = keys.get(m.getUUID()); if (v != null) { v[4] += n; v[5]++; } }
 			if (t % per == 0) log("floor %d spawner states %s", floor, spots.stream().map(p -> level.getBlockState(p).getValue(TrialSpawnerBlock.STATE).toString()).toList());
 			return;
 		}

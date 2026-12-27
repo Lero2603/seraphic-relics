@@ -233,7 +233,7 @@ public class HighEvoker extends SpellcasterIllager {
 		}
 		guard.snapTo(spot.x, spot.y, spot.z, random.nextFloat() * 360, 0);
 		guard.finalizeSpawn(level, level.getCurrentDifficultyAt(guard.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-		String equipment = type == EntityType.VINDICATOR ? "equipment/citadel/floor_5_axe" : "equipment/citadel/floor_5_melee";
+		String equipment = type == EntityType.VINDICATOR ? "equipment/citadel/floor_5_axe" : "equipment/citadel/boss_guard_melee";
 		guard.equip(new EquipmentTable(Citadel.loot(equipment), 0));
 		setAttribute(guard, 40);
 		guard.addTag(GUARD_TAG);
