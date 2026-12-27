@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:equipment",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:crossbow",
+          "weight": 1
+        }
+      ]
+    }
+  ],
+  "random_sequence": "seraphic_relics:equipment/citadel/floor_2_crossbow"
+}

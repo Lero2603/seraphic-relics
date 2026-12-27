@@ -2,7 +2,7 @@
 
 # Seraphic Relics
 
-A Fabric mod for Minecraft 1.21.11 that adds powerful weapons and armor for survival servers. Almost every relic can be crafted **only once per world**: the first craft is announced to everyone, and then the recipe stops working for good.
+A Fabric mod for Minecraft 1.21.11 that adds powerful weapons and armor, and a fortress with a boss, for survival servers. Almost every relic can be crafted **only once per world**: the first craft is announced to everyone, and then the recipe stops working for good.
 
 ## Installation
 
@@ -106,6 +106,19 @@ Each piece has one more point of armor, toughness and knockback resistance than 
 
 </details>
 
+## Evoker Citadel
+
+A massive fortress, over 60 blocks wide and 80 high, that generates on land in most Overworld biomes. To find one, explore or use `/locate structure seraphic_relics:citadel`.
+
+- **Five floors:** garrison, crypt, library, forge and sanctum. On every floor a great chamber is surrounded by a maze of rooms: armories, laboratories, prisons, studies, vaults and more. The rooms and doors are different in every citadel, but the way up always leads through the chamber.
+- **Mobs:** trial spawners send waves of mobs, most of them in armor. Every floor has stronger mobs and better armor than the one below. With Bad Omen the waves are bigger.
+- **Chests:** more than a hundred chests and barrels. What is inside depends on the room: equipment in armories, enchanted books in studies, food and potions in storerooms, blocks of gold and diamond in vaults behind a spawner. The main chest of the floor is a double one on a golden dais with candles.
+- **Parts of relics:** every main chest holds something that relics are made of, from crying obsidian on the first floor to an enchanted golden apple, a conduit or a heavy core on the fifth. You will leave with several parts, but not with all: player heads, the elytra and the beacon are never in the citadel.
+- **The boss:** the High Evoker waits in the hall on the roof, behind a guarded terrace. It is almost twice the size of an evoker, has 250 hearts and fights in three phases, with fangs, vexes, armored guards and teleports. Its boss bar appears with the first hit. If everyone leaves, it heals.
+- **The treasure:** the best chest of the citadel appears on the dais of the hall when the boss dies. It always holds a nether star, a block of netherite, an enchanted golden apple, blocks of diamond and netherite equipment with the best enchantments. The boss itself drops a totem of undying.
+
+Citadels only generate in chunks that have not been explored yet.
+
 ## Changes to vanilla
 
 - **Mace:** it has its usual recipe but can be crafted only once per world. Combining two damaged maces still works.
@@ -131,7 +144,7 @@ These need operator permissions.
 
 Run `./gradlew build` (`gradlew.bat build` on Windows) with JDK 25. The jar appears in `build/libs`.
 
-The scripts in `tools` generate the models and textures; they need Python with NumPy and Pillow.
+The scripts in `tools` generate the models, the textures and the data of the citadel; they need Python with NumPy and Pillow.
 
 ## License
 

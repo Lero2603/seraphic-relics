@@ -4,6 +4,7 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"CrafterBlockMixin",
+		"EvokerFangsMixin",
 		"ExampleMixin",
 		"ItemMixin",
 		"LivingEntityMixin"
