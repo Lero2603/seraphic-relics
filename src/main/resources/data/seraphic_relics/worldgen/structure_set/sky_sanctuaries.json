@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "seraphic_relics:sky_sanctuary",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 318046297,
+    "exclusion_zone": {
+      "other_set": "seraphic_relics:citadels",
+      "chunk_count": 10
+    }
+  }
+}

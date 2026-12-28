@@ -23,6 +23,8 @@
   "item.seraphic_relics.seraph_boots.desc": "While worn: endless Speed",
   "entity.seraphic_relics.high_evoker": "High Evoker",
   "container.seraphic_relics.citadel_treasure": "Citadel Treasure",
+  "entity.seraphic_relics.storm_lord": "Storm Lord",
+  "container.seraphic_relics.sky_treasure": "Sanctuary Treasure",
   "entity.seraphic_relics.sun_beam": "Sunbeam",
   "death.attack.seraphic_relics.sunfire": "%1$s was burned to ashes by the sun of %2$s",
   "death.attack.seraphic_relics.sunfire.item": "%1$s was burned to ashes by the sun of %2$s using %3$s",

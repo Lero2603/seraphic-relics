@@ -1,10 +1,10 @@
-"""render.py dumpdir client.jar out.png camera y0 y1 margin tile"""
+"""render.py dumpdir client.jar out.png camera y0 y1 margin tile [x0 x1 z0 z1]: the last four cut out a part"""
 import sys,json,zipfile,re,io
 import numpy as np
 from PIL import Image
 d,jar,out,cam,ya,yb,crop,W=sys.argv[1],sys.argv[2],sys.argv[3],*map(int,sys.argv[4:9])
-n,h=map(int,open(d+'/dump.txt').read().split())
-A=np.fromfile(d+'/dump.bin','>u2').reshape(h,n,n)   # y z x
+*n,h=map(int,open(d+'/dump.txt').read().split())
+A=np.fromfile(d+'/dump.bin','>u2').reshape(h,n[-1],n[0])   # y z x
 pal=open(d+'/palette.txt',encoding='utf8').read().split('\n')
 z=zipfile.ZipFile(jar); names=set(z.namelist())
 J=lambda p: json.loads(z.read('assets/minecraft/'+p+'.json'))
@@ -88,18 +88,19 @@ def sprite(s):
             o=P(f[0],t[1],f[2]); face(cv,o,e(o,P(t[0],t[1],f[2])),e(o,P(f[0],t[1],t[2])),im('up',dx,dz),1)
     r=cv.clip(0,255).astype('uint8'); return Image.fromarray(r,'RGBA')
 # rotate the world with the camera: (x,z)->(-z,x) per step
-B=A[ya:yb]
+B=A[ya:yb,crop:n[-1]-crop,crop:n[0]-crop]
+if len(sys.argv)>9: x0,x1,z0,z1=map(int,sys.argv[9:13]); B=B[:,z0:z1,x0:x1]
 for _ in range(cam): B=np.rot90(B,-1,axes=(1,2))
-B=B[:,crop:n-crop,crop:n-crop]; hh,m,_=B.shape
+hh,mz,m=B.shape
 sp=[None]*len(pal); solid=np.zeros(len(pal),bool)
 for i in np.unique(B):
     try: sp[i]=sprite(pal[i])
     except Exception as ex: print('skip',pal[i],repr(ex)[:80])
     if sp[i]: a=np.array(sp[i])[...,3]; solid[i]=(a>250).sum()>0.72*SW*SH and not 'glass' in pal[i]
 S=solid[B]; hid=np.zeros_like(S); hid[:-1,:-1,:-1]=S[1:,:-1,:-1]&S[:-1,1:,:-1]&S[:-1,:-1,1:]
-img=Image.new('RGBA',(2*W*m+40,int(W*m+H*hh)+40),(150,190,235,255))
+img=Image.new('RGBA',((m+mz)*W+40,int(W*(m+mz)/2+H*hh)+40),(150,190,235,255))
 ys,zs,xs=np.nonzero(~hid&np.array([s is not None for s in sp])[B])
 for i in np.argsort(ys+zs+xs,kind='stable'):
-    y,q,x=ys[i],zs[i],xs[i]; s=sp[B[y,q,x]]; img.paste(s,(int((x-q)*W+W*m-W+20),int((x+q)*W/2+(hh-1-y)*H+10)),s)
+    y,q,x=ys[i],zs[i],xs[i]; s=sp[B[y,q,x]]; img.paste(s,(int((x-q)*W+W*mz-W+20),int((x+q)*W/2+(hh-1-y)*H+10)),s)
 if max(img.size)>1900: img.thumbnail((1900,1900),Image.LANCZOS)
 img.convert('RGB').save(out)

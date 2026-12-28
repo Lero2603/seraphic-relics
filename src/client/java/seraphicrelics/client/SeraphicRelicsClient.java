@@ -2,9 +2,11 @@ package seraphicrelics.client;
 
 import seraphicrelics.SeraphicRelics;
 import seraphicrelics.citadel.Citadel;
+import seraphicrelics.sky.Sky;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.BreezeRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.client.renderer.entity.EvokerRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
@@ -16,6 +18,7 @@ public class SeraphicRelicsClient implements ClientModInitializer {
 		RangeSelectItemModelProperties.ID_MAPPER.put(SeraphicRelics.id("sharpness"), SharpnessProperty.MAP_CODEC);
 		EntityRenderers.register(SeraphicRelics.SUN_BEAM, SunBeamRenderer::new);
 		EntityRenderers.register(Citadel.BOSS, EvokerRenderer::new);
+		EntityRenderers.register(Sky.BOSS, BreezeRenderer::new);
 		LivingEntityFeatureRendererRegistrationCallback.EVENT.register((type, renderer, helper, context) -> addSeraphLayer(renderer, helper));
 	}
 

@@ -119,6 +119,20 @@ A massive fortress, over 60 blocks wide and 80 high, that generates on land in m
 
 Citadels only generate in chunks that have not been explored yet.
 
+## Sky Sanctuary
+
+A chain of floating islands under the open sky, as hard and as rich as the citadel. It generates above land in most Overworld biomes. To find one, explore or use `/locate structure seraphic_relics:sky_sanctuary`.
+
+- **One way up:** a spiral staircase around a stone pillar leads from the ground to the first island. From there bridges and stairways go from island to island, always higher.
+- **Five islands:** garden, baths, foundry, observatory and altar, each in its own blocks. Around every island are four small ones with pavilions: camps, storerooms, armories, libraries, laboratories, shrines and vaults.
+- **Mobs:** trial spawners again, but mostly with other mobs, from zombie villagers and parched in the garden to piglin brutes, illusioners and breezes at the altar. They get stronger with every island, and a spawner that you have defeated never starts again.
+- **Chests:** a hundred chests and barrels, better on every island. The main chest of an island is a double one on a copper dais in the middle. The loot is worth about as much as that of the citadel, parts of relics included; player heads, the elytra and the beacon are not there either.
+- **Falling:** whoever falls off an island gets Slow Falling and lands unharmed, but has to climb up again.
+- **The boss:** the Storm Lord, a huge breeze with 250 hearts, waits in the arena above the guarded gate. It fights in three phases, with volleys of wind charges, lightning, leaps, gusts and summoned guards. Whoever is blown out of the arena is thrown back into it. If everyone leaves, it heals.
+- **The treasure:** the best chest appears in the arena when the boss dies.
+
+Sanctuaries, too, only generate in chunks that have not been explored yet.
+
 ## Changes to vanilla
 
 - **Mace:** it has its usual recipe but can be crafted only once per world. Combining two damaged maces still works.
@@ -144,7 +158,7 @@ These need operator permissions.
 
 Run `./gradlew build` (`gradlew.bat build` on Windows) with JDK 25. The jar appears in `build/libs`.
 
-The scripts in `tools` generate the models, the textures and the data of the citadel; they need Python with NumPy and Pillow.
+The scripts in `tools` generate the models, the textures and the data of the structures; they need Python with NumPy and Pillow.
 
 ## License
 

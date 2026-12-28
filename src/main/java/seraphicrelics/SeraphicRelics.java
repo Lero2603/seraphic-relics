@@ -24,6 +24,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import seraphicrelics.citadel.Citadel;
+import seraphicrelics.sky.Sky;
 
 public class SeraphicRelics implements ModInitializer {
 	public static final String MOD_ID = "seraphic_relics";
@@ -103,6 +104,7 @@ public class SeraphicRelics implements ModInitializer {
 		WardenStaffItem.init();
 		SeraphArmorItem.init();
 		Citadel.init();
+		Sky.init();
 		keepOldIds(BuiltInRegistries.DATA_COMPONENT_TYPE);
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.COMBAT)
 				.register(entries -> entries.addAfter(Items.NETHERITE_SWORD, LIFESTEALER, GOLDEN_REAPER, WITHER_BLADE, SUN_STAFF, WARDEN_STAFF));

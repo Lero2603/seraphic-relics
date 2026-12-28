@@ -144,12 +144,13 @@ PARTS = {
 }
 
 
-def chests():
+def chests(place="citadel", parts=PARTS, extras=()):
+    """All chests of a building; extras are a few more things to find among the supplies."""
     food = [item("bread", 8, 2, 5), item("cooked_beef", 8, 2, 5), item("arrow", 8, 6, 16), item("torch", 5, 4, 12)]
     junk = [item("bone", 5, 2, 5), item("string", 5, 2, 5), item("gunpowder", 5, 2, 5)]
     supplies = [item("golden_carrot", 8, 3, 7), item("cooked_beef", 6, 3, 7), item("arrow", 6, 12, 24), item("golden_apple", 5, 1, 2),
                 item("experience_bottle", 6, 3, 8), potion("strong_healing", 4), potion("long_regeneration", 2), potion("strong_strength", 2),
-                potion("long_fire_resistance", 2)]
+                potion("long_fire_resistance", 2), *extras]
 
     iron1 = [gear(n, 2, 8, 18) for n in ("iron_sword", "iron_helmet", "iron_chestplate", "iron_leggings", "iron_boots", "bow")]
     iron2 = [gear(n, 2, 15, 25) for n in ("iron_sword", "iron_axe", "iron_pickaxe", "iron_chestplate", "iron_leggings", "bow", "crossbow")]
@@ -176,7 +177,7 @@ def chests():
     odds = {1: 0.25, 2: 0.3, 3: 0.35, 4: 0.4, 5: 0.45}
 
     for floor in range(1, 6):
-        path = f"chests/citadel/floor_{floor}"
+        path = f"chests/{place}/floor_{floor}"
         eat = supplies if floor > 2 else [*food, item("golden_apple", 2)]
         table(path,
               pool((2, 4), *materials[floor]),
@@ -204,12 +205,12 @@ def chests():
         5: [item("diamond_block", 5), item("diamond", 5, 4, 8), item("netherite_scrap", 4, 1, 2), item("netherite_ingot", 2), item("emerald_block", 4, 2, 4)],
     }
     for floor, blocks in vault.items():
-        table(f"chests/citadel/floor_{floor}_vault",
+        table(f"chests/{place}/floor_{floor}_vault",
               pool((2, 4), *blocks),
               pool(1, *best_of[floor], chance=0.35),
               pool(1, *books[floor], chance=0.5),
               pool(1, *supplies),
-              pool(1, *PARTS[floor], chance=0.2))
+              pool(1, *parts[floor], chance=0.2))
 
     # The main chests.
     treasure = {
@@ -229,20 +230,20 @@ def chests():
     top_gear = {**best_of, 5: master_gear("netherite")}
     top_books = {**books, 3: GREAT_BOOKS, 5: BEST_BOOKS}
     for floor in range(1, 6):
-        path = f"chests/citadel/floor_{floor}"
+        path = f"chests/{place}/floor_{floor}"
         table(path + "_treasure",
               *treasure[floor],
               pool(1, *top_gear[floor]),
               pool((1, 2), *(supplies if floor > 1 else [*food, item("golden_apple", 4)])))
         table(path + "_relics",
-              pool(1, *PARTS[floor]),
+              pool(1, *parts[floor]),
               pool(1 if floor < 3 else 2, *top_books[floor]),
               *([pool(1, item("netherite_upgrade_smithing_template"), chance=0.5)] if floor >= 4 else []),
               pool((2, 3), *materials[floor]),
               pool((1, 2), *supplies))
 
     # The two halves of the chest of the boss.
-    table("chests/citadel/boss_relics",
+    table(f"chests/{place}/boss_relics",
           pool(1, item("nether_star")),
           pool(1, item("netherite_block")),
           pool(1, item("enchanted_golden_apple")),
@@ -250,7 +251,7 @@ def chests():
           pool(1, item("dragon_head", 3), item("heavy_core", 2), item("conduit", 2), item("heart_of_the_sea", 2), item("recovery_compass", 1)),
           pool(2, *BEST_BOOKS),
           pool(1, item("golden_apple", 1, 3, 6)))
-    table("chests/citadel/boss",
+    table(f"chests/{place}/boss",
           pool(1, item("diamond_block", 1, 4, 6)),
           pool((3, 4), item("netherite_scrap", 5, 2, 3), item("netherite_ingot", 3), item("emerald_block", 5, 4, 8), item("gold_block", 5, 4, 8)),
           pool(1, *master_gear("netherite", 1)),
@@ -258,6 +259,8 @@ def chests():
           pool(1, *GREAT_BOOKS),
           pool(1, item("experience_bottle", 1, 32, 48)))
 
+
+def boss_drops():
     table("entities/high_evoker",
           pool(1, item("totem_of_undying")),
           pool(1, item("emerald", low=12, high=24)),
@@ -291,25 +294,25 @@ BOSS_GUARD = {**FLOORS[5], "chance": 0.97, "armor": {"diamond": 4, "netherite": 
 
 def armor_of(f):
     return [pool(1, *[enchanted(f"{material}_{piece}", weight, protection=f["protection"]) for material, weight in f["armor"].items()],
-                 chance=f["chance"]) for piece in ARMOR.values()]
+                 chance=f.get("helmet", f["chance"]) if piece == "helmet" else f["chance"]) for piece in ARMOR.values()]
 
 
 def melee_of(f):
     return pool(1, *[enchanted(n, w, sharpness=f["sharpness"]) for n, w in f["swords"].items()])
 
 
-def equipment():
-    table("equipment/citadel/boss_guard_melee", *armor_of(BOSS_GUARD), melee_of(BOSS_GUARD), kind="equipment")
-    for floor, f in FLOORS.items():
+def equipment(place="citadel", floors=FLOORS, boss_guard=BOSS_GUARD):
+    table(f"equipment/{place}/boss_guard_melee", *armor_of(boss_guard), melee_of(boss_guard), kind="equipment")
+    for floor, f in floors.items():
         armor = armor_of(f)
-        path = f"equipment/citadel/floor_{floor}"
+        path = f"equipment/{place}/floor_{floor}"
         table(path + "_melee", *armor, melee_of(f), kind="equipment")
         table(path + "_bow", *armor, pool(1, enchanted("bow", power=f["power"])), kind="equipment")
         table(path + "_axe", pool(1, enchanted(f["axe"][0], sharpness=f["axe"][1])), kind="equipment")
         table(path + "_crossbow", pool(1, enchanted("crossbow", quick_charge=max(0, floor - 2))), kind="equipment")
 
 
-def mob(kind, weight, floor, health, damage=None, equip=None, speed=None, **extra):
+def mob(kind, weight, floor, health, damage=None, equip=None, speed=None, place="citadel", **extra):
     attributes = {"max_health": health, "follow_range": 32}
     if damage is not None:
         attributes["attack_damage"] = damage
@@ -318,12 +321,12 @@ def mob(kind, weight, floor, health, damage=None, equip=None, speed=None, **extr
     data = {"entity": {"id": "minecraft:" + kind,
                        "attributes": [{"id": "minecraft:" + key, "base": float(value)} for key, value in attributes.items()], **extra}}
     if equip:
-        data["equipment"] = {"loot_table": f"{MOD}:equipment/citadel/floor_{floor}_{equip}", "slot_drop_chances": 0.03}
+        data["equipment"] = {"loot_table": f"{MOD}:equipment/{place}/floor_{floor}_{equip}", "slot_drop_chances": 0.03}
     return {"data": data, "weight": weight}
 
 
 def spawners():
-    mobs = {
+    write_spawners("citadel", {
         "floor_1_melee": [mob("zombie", 4, 1, 24, 3, "melee"), mob("spider", 1, 1, 22, 3)],
         "floor_1_ranged": [mob("skeleton", 1, 1, 22, None, "bow")],
         "floor_2_melee": [mob("husk", 4, 2, 32, 4, "melee"), mob("cave_spider", 1, 2, 22, 3)],
@@ -336,7 +339,10 @@ def spawners():
         "floor_5_melee": [mob("wither_skeleton", 3, 5, 44, 7, "melee", 0.28), mob("vindicator", 1, 5, 40, 6, "axe", 0.38),
                           mob("husk", 2, 5, 44, 7, "melee", 0.27)],
         "floor_5_ranged": [mob("stray", 3, 5, 36, None, "bow"), mob("evoker", 1, 5, 32)],
-    }
+    })
+
+
+def write_spawners(place, mobs):
     # Smaller waves for the side rooms and the terrace: cramped rooms, and there are several of them.
     for floor in range(1, 6):
         ranged = mobs[f"floor_{floor}_ranged"]
@@ -356,14 +362,16 @@ def spawners():
             # Without the keys of trial chambers: there are no vaults here.
             "loot_tables_to_eject": [{"data": "minecraft:spawners/trial_chamber/consumables", "weight": 1}],
         }
-        write("trial_spawner/citadel/" + name, config)
+        write(f"trial_spawner/{place}/{name}", config)
         # Bad Omen makes it worse, but also pays more.
-        write(f"trial_spawner/citadel/{name}_ominous", {
+        write(f"trial_spawner/{place}/{name}_ominous", {
             **config, "total_mobs": total * 1.5, "simultaneous_mobs": at_once + 1.0, "ticks_between_spawn": 20,
             "loot_tables_to_eject": [{"data": "minecraft:spawners/ominous/trial_chamber/consumables", "weight": 1}]})
 
 
-worldgen()
-chests()
-equipment()
-spawners()
+if __name__ == "__main__":
+    worldgen()
+    chests()
+    boss_drops()
+    equipment()
+    spawners()

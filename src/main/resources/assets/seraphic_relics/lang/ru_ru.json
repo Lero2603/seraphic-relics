@@ -23,6 +23,8 @@
   "item.seraphic_relics.seraph_boots.desc": "Пока надеты: бесконечная Скорость",
   "entity.seraphic_relics.high_evoker": "Верховный вызыватель",
   "container.seraphic_relics.citadel_treasure": "Сокровищница цитадели",
+  "entity.seraphic_relics.storm_lord": "Повелитель бурь",
+  "container.seraphic_relics.sky_treasure": "Сокровище святилища",
   "entity.seraphic_relics.sun_beam": "Солнечный луч",
   "death.attack.seraphic_relics.sunfire": "%1$s обращён в пепел солнцем игрока %2$s",
   "death.attack.seraphic_relics.sunfire.item": "%1$s обращён в пепел солнцем игрока %2$s с помощью %3$s",

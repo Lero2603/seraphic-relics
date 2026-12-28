@@ -1,60 +1,29 @@
 package seraphicrelics.citadel;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponentMap;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.Rotation;
-import net.minecraft.world.level.block.SlabBlock;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.WallBannerBlock;
-import net.minecraft.world.level.block.WallBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.state.properties.Half;
-import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkGenerator;
-import net.minecraft.world.level.chunk.ProtoChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.loot.LootTable;
-import org.jspecify.annotations.Nullable;
-import seraphicrelics.SeraphicRelics;
+import seraphicrelics.structure.BuiltPiece;
 
 /**
  * The whole tower. It is built anew for every chunk it touches, always with the same random numbers, and only the blocks
@@ -64,7 +33,7 @@ import seraphicrelics.SeraphicRelics;
  * floor of the keep a great chamber is surrounded by the rooms of {@link CitadelRooms}. The way up is a spiral staircase in the
  * turrets, and it changes between two opposite corners, so every floor has to be crossed.
  */
-public class CitadelPiece extends StructurePiece {
+public class CitadelPiece extends BuiltPiece {
 	/** From the ground to the tip of the spire. */
 	public static final int HEIGHT = 80;
 	static final int RADIUS = 33;
@@ -78,6 +47,7 @@ public class CitadelPiece extends StructurePiece {
 	private static final int HALL_Y = Citadel.FLOORS * FLOOR_HEIGHT;
 	private static final int ROOF_Y = HALL_Y + 16;
 	private static final int FOUNDATION = 40;
+	private static final String TREASURE_NAME = "container.seraphic_relics.citadel_treasure";
 	/** Half of the width of the gatehouse. */
 	private static final int GATEHOUSE = 8;
 	/** Ordinary chests in every great chamber, besides those in the side rooms. */
@@ -85,134 +55,17 @@ public class CitadelPiece extends StructurePiece {
 	/** Half of the angle of the doorway and the landing of a staircase. */
 	private static final double LANDING = 0.5;
 
-	private final Rotation rotation;
-	private final long seed;
-
-	// Only used while the piece is being placed.
-	final class Brush {
-		final WorldGenLevel level;
-		final BoundingBox chunk;
-		final RandomSource random = RandomSource.create(seed);
-		final List<BlockPos> connected = new ArrayList<>();
-		/** What stands right on the floors, also outside the chunk, where the world must not be read. */
-		private final Set<Long> taken = new HashSet<>();
-		private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-
-		Brush(WorldGenLevel level, BoundingBox chunk) {
-			this.level = level;
-			this.chunk = chunk;
-		}
-
-		void set(int x, int y, int z, BlockState state) {
-			if (y % FLOOR_HEIGHT == 1) {
-				if (state.isAir()) {
-					taken.remove(column(x, y, z));
-				} else {
-					taken.add(column(x, y, z));
-				}
-			}
-			move(pos, x, y, z);
-			if (chunk.isInside(pos)) {
-				level.setBlock(pos, state.rotate(rotation), Block.UPDATE_CLIENTS);
-				Block block = state.getBlock();
-				if (block instanceof CrossCollisionBlock || block instanceof WallBlock || block instanceof StairBlock) {
-					connected.add(pos.immutable());
-				}
-			}
-		}
-
-		void set(int x, int y, int z, Block block) {
-			set(x, y, z, block.defaultBlockState());
-		}
-
-		void fill(int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
-			fill(x1, y1, z1, x2, y2, z2, block.defaultBlockState());
-		}
-
-		void fill(int x1, int y1, int z1, int x2, int y2, int z2, BlockState state) {
-			for (int y = y1; y <= y2; y++) {
-				for (int x = x1; x <= x2; x++) {
-					for (int z = z1; z <= z2; z++) {
-						set(x, y, z, state);
-					}
-				}
-			}
-		}
-
-		private static long column(int x, int y, int z) {
-			return BlockPos.asLong(x, y, z);
-		}
-
-		boolean isFree(int x, int y, int z) {
-			return !taken.contains(column(x, y, z));
-		}
-
-		Block pick(Block... blocks) {
-			return blocks[random.nextInt(blocks.length)];
-		}
-
-		/** Empties a part of the world before anything is built there. */
-		void clear(int radius, int y1, int y2) {
-			BlockPos center = world(0, 0, 0);
-			for (int x = Math.max(chunk.minX(), center.getX() - radius); x <= Math.min(chunk.maxX(), center.getX() + radius); x++) {
-				for (int z = Math.max(chunk.minZ(), center.getZ() - radius); z <= Math.min(chunk.maxZ(), center.getZ() + radius); z++) {
-					for (int y = y1; y <= y2; y++) {
-						if (chunk.isInside(pos.set(x, center.getY() + y, z))) {
-							level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
-						}
-					}
-				}
-			}
-		}
-
-		/** Lets fences, bars, walls and stairs join their neighbours. */
-		void connect() {
-			for (BlockPos pos : connected) {
-				ChunkAccess access = level.getChunk(pos);
-				if (access instanceof ProtoChunk) {
-					access.markPosForPostprocessing(pos);
-				} else {
-					level.setBlock(pos, Block.updateFromNeighbourShapes(level.getBlockState(pos), level, pos), Block.UPDATE_CLIENTS);
-				}
-			}
-		}
-	}
-
 	public CitadelPiece(BlockPos center, Rotation rotation, long seed) {
-		super(Citadel.PIECE, 0, new BoundingBox(center.getX() - RADIUS, center.getY(), center.getZ() - RADIUS,
-				center.getX() + RADIUS, center.getY() + HEIGHT, center.getZ() + RADIUS));
-		this.rotation = rotation;
-		this.seed = seed;
+		super(Citadel.PIECE, center, RADIUS, 0, HEIGHT, rotation, seed);
 	}
 
 	public CitadelPiece(CompoundTag tag) {
 		super(Citadel.PIECE, tag);
-		this.rotation = tag.read("rotation", Rotation.CODEC).orElse(Rotation.NONE);
-		this.seed = tag.getLongOr("seed", 0);
 	}
 
 	@Override
-	protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-		tag.store("rotation", Rotation.CODEC, rotation);
-		tag.putLong("seed", seed);
-	}
-
-	private void move(BlockPos.MutableBlockPos pos, int x, int y, int z) {
-		int centerX = boundingBox.minX() + RADIUS;
-		int centerZ = boundingBox.minZ() + RADIUS;
-		int worldY = boundingBox.minY() + y;
-		switch (rotation) {
-			case NONE -> pos.set(centerX + x, worldY, centerZ + z);
-			case CLOCKWISE_90 -> pos.set(centerX - z, worldY, centerZ + x);
-			case CLOCKWISE_180 -> pos.set(centerX - x, worldY, centerZ - z);
-			case COUNTERCLOCKWISE_90 -> pos.set(centerX + z, worldY, centerZ - x);
-		}
-	}
-
-	private BlockPos world(int x, int y, int z) {
-		BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-		move(pos, x, y, z);
-		return pos.immutable();
+	protected boolean isOnFloor(int y) {
+		return y % FLOOR_HEIGHT == 1;
 	}
 
 	@Override
@@ -454,29 +307,6 @@ public class CitadelPiece extends StructurePiece {
 		}
 	}
 
-	static BlockState stairs(Block block, Direction facing, boolean upsideDown) {
-		return block.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, upsideDown ? Half.TOP : Half.BOTTOM);
-	}
-
-	static BlockState slabBlock(Block block, boolean top) {
-		return block.defaultBlockState().setValue(SlabBlock.TYPE, top ? SlabType.TOP : SlabType.BOTTOM);
-	}
-
-	static BlockState log(Block block, Direction.Axis axis) {
-		return block.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
-	}
-
-	static BlockState candles(Block block, int count) {
-		return block.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true);
-	}
-
-	static void hangingLantern(Brush b, int x, int z, int ceiling, int chain, Block lantern) {
-		for (int i = 1; i <= chain; i++) {
-			b.set(x, ceiling - i, z, Blocks.IRON_CHAIN);
-		}
-		b.set(x, ceiling - chain - 1, z, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true));
-	}
-
 	private void slab(Brush b, int floor, int y) {
 		int size = floor == Citadel.FLOORS ? WALL : ROOM;
 		for (int x = -size; x <= size; x++) {
@@ -716,10 +546,6 @@ public class CitadelPiece extends StructurePiece {
 		}
 	}
 
-	static BlockState banner(Block block, Direction facing) {
-		return block.defaultBlockState().setValue(WallBannerBlock.FACING, facing);
-	}
-
 	// ---- The floors, y is the level of the floor itself ----
 
 	private void garrison(Brush b, int y) {
@@ -751,10 +577,6 @@ public class CitadelPiece extends StructurePiece {
 		spawner(b, -10, y, 1, "floor_1_melee");
 		spawner(b, 10, y, 1, "floor_1_melee");
 		spawner(b, 0, y, 3, "floor_1_ranged");
-	}
-
-	static BlockState barrel(Direction facing) {
-		return Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, facing);
 	}
 
 	private void crypt(Brush b, int y) {
@@ -1027,55 +849,17 @@ public class CitadelPiece extends StructurePiece {
 		}
 		if (floor > 0) {
 			BlockPos first = world(centerX, y + 2, centerZ);
-			placeTreasureChest(b.level, b.chunk, first, rotation.rotate(facing), Citadel.treasureLoot(floor), Citadel.relicLoot(floor), b.random);
-		}
-	}
-
-	/** A double chest that takes the given block and the one clockwise from where it faces. */
-	private static void placeTreasureChest(ServerLevelAccessor level, @Nullable BoundingBox chunk, BlockPos first,
-			Direction facing, ResourceKey<LootTable> firstLoot, ResourceKey<LootTable> secondLoot, RandomSource random) {
-		for (int i = 0; i < 2; i++) {
-			BlockPos pos = i == 0 ? first : first.relative(facing.getClockWise());
-			long lootSeed = random.nextLong();
-			if (chunk != null && !chunk.isInside(pos)) {
-				continue;
-			}
-			level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing)
-					.setValue(ChestBlock.TYPE, i == 0 ? ChestType.LEFT : ChestType.RIGHT), chunk == null ? Block.UPDATE_ALL : Block.UPDATE_CLIENTS);
-			if (level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
-				chest.applyComponents(DataComponentMap.builder()
-						.set(DataComponents.CUSTOM_NAME, Component.translatable("container.seraphic_relics.citadel_treasure")).build(),
-						DataComponentPatch.EMPTY);
-				chest.setLootTable(i == 0 ? firstLoot : secondLoot, lootSeed);
-			}
+			placeTreasureChest(b.level, b.chunk, first, rotation.rotate(facing), TREASURE_NAME, Citadel.treasureLoot(floor), Citadel.relicLoot(floor), b.random);
 		}
 	}
 
 	/** Called when the boss dies: its treasure appears on the dais. */
 	static void placeTreasure(ServerLevel level, BlockPos first, Direction facing, RandomSource random) {
-		for (BlockPos pos : List.of(first, first.relative(facing.getClockWise()))) {
-			level.destroyBlock(pos, true);
-			level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 60, 0.4, 0.6, 0.4, 0.4);
-		}
-		placeTreasureChest(level, null, first, facing, Citadel.loot("chests/citadel/boss_relics"), Citadel.loot("chests/citadel/boss"), random);
-		level.playSound(null, first, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.BLOCKS, 2, 1);
+		placeBossTreasure(level, first, facing, TREASURE_NAME, Citadel.loot("chests/citadel/boss_relics"), Citadel.loot("chests/citadel/boss"), random);
 	}
 
 	void spawner(Brush b, int x, int y, int z, String config) {
-		b.fill(x - 1, y + 1, z - 1, x + 1, y + 2, z + 1, Blocks.AIR);
-		b.set(x, y + 1, z, Blocks.TRIAL_SPAWNER);
-		BlockPos pos = world(x, y + 1, z);
-		if (!b.chunk.isInside(pos)) {
-			return;
-		}
-		BlockEntity spawner = b.level.getBlockEntity(pos);
-		if (spawner != null) {
-			CompoundTag tag = new CompoundTag();
-			tag.putString("normal_config", SeraphicRelics.id("citadel/" + config).toString());
-			tag.putString("ominous_config", SeraphicRelics.id("citadel/" + config + "_ominous").toString());
-			spawner.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, b.level.registryAccess(), tag));
-			spawner.setChanged();
-		}
+		spawner(b, x, y, z, "citadel/" + config, DEFAULT_SPAWNER_RANGE);
 	}
 
 	/** Ordinary chests at the walls of the great chamber and in the turrets without a staircase. */
@@ -1104,18 +888,6 @@ public class CitadelPiece extends StructurePiece {
 			int x = facing.getStepX() != 0 ? -facing.getStepX() * HALL : along;
 			int z = facing.getStepZ() != 0 ? -facing.getStepZ() * HALL : along;
 			container(b, x, y, z, facing, Blocks.CHEST, loot);
-		}
-	}
-
-	/** A chest or a barrel with random loot, and free space to open it. */
-	void container(Brush b, int x, int y, int z, Direction facing, Block block, ResourceKey<LootTable> loot) {
-		b.set(x, y + 1, z, Blocks.AIR);
-		b.fill(x + facing.getStepX(), y, z + facing.getStepZ(), x + facing.getStepX(), y + 1, z + facing.getStepZ(), Blocks.AIR);
-		b.set(x, y, z, block == Blocks.BARREL ? barrel(facing) : block.defaultBlockState().setValue(ChestBlock.FACING, facing));
-		long lootSeed = b.random.nextLong();
-		BlockPos pos = world(x, y, z);
-		if (b.chunk.isInside(pos) && b.level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container) {
-			container.setLootTable(loot, lootSeed);
 		}
 	}
 

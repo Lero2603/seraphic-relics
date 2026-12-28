@@ -1,0 +1,10 @@
+{
+  "values": [
+    "#seraphic_relics:has_structure/citadel",
+    "minecraft:windswept_hills",
+    "minecraft:windswept_forest",
+    "minecraft:snowy_slopes",
+    "minecraft:ice_spikes",
+    "minecraft:mushroom_fields"
+  ]
+}

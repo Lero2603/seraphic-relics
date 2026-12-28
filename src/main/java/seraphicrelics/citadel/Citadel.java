@@ -1,14 +1,12 @@
 package seraphicrelics.citadel;
 
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.block.entity.trialspawner.TrialSpawnerConfig;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -61,12 +59,6 @@ public final class Citadel {
 	/** The second half of the main chest: it always holds something that relics are made of. */
 	static ResourceKey<LootTable> relicLoot(int floor) {
 		return loot("chests/citadel/floor_" + floor + "_relics");
-	}
-
-	/** Whether a trial spawner with this config belongs to a citadel. */
-	public static boolean isCitadelSpawner(Holder<TrialSpawnerConfig> config) {
-		return config.unwrapKey().map(ResourceKey::identifier)
-				.filter(id -> id.getNamespace().equals(SeraphicRelics.MOD_ID) && id.getPath().startsWith("citadel/")).isPresent();
 	}
 
 	static ResourceKey<LootTable> loot(String path) {

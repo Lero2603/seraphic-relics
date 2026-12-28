@@ -1,0 +1,103 @@
+{
+  "spawn_range": 3,
+  "total_mobs": 10.5,
+  "simultaneous_mobs": 4.0,
+  "total_mobs_added_per_player": 2.0,
+  "simultaneous_mobs_added_per_player": 1.0,
+  "ticks_between_spawn": 20,
+  "spawn_potentials": [
+    {
+      "data": {
+        "entity": {
+          "id": "minecraft:piglin_brute",
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 44.0
+            },
+            {
+              "id": "minecraft:follow_range",
+              "base": 32.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 7.0
+            }
+          ],
+          "IsImmuneToZombification": true
+        },
+        "equipment": {
+          "loot_table": "seraphic_relics:equipment/sky/floor_5_melee",
+          "slot_drop_chances": 0.03
+        }
+      },
+      "weight": 2
+    },
+    {
+      "data": {
+        "entity": {
+          "id": "minecraft:vindicator",
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 40.0
+            },
+            {
+              "id": "minecraft:follow_range",
+              "base": 32.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 6.0
+            },
+            {
+              "id": "minecraft:movement_speed",
+              "base": 0.38
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "seraphic_relics:equipment/sky/floor_5_axe",
+          "slot_drop_chances": 0.03
+        }
+      },
+      "weight": 1
+    },
+    {
+      "data": {
+        "entity": {
+          "id": "minecraft:husk",
+          "attributes": [
+            {
+              "id": "minecraft:max_health",
+              "base": 40.0
+            },
+            {
+              "id": "minecraft:follow_range",
+              "base": 32.0
+            },
+            {
+              "id": "minecraft:attack_damage",
+              "base": 7.0
+            },
+            {
+              "id": "minecraft:movement_speed",
+              "base": 0.27
+            }
+          ]
+        },
+        "equipment": {
+          "loot_table": "seraphic_relics:equipment/sky/floor_5_melee",
+          "slot_drop_chances": 0.03
+        }
+      },
+      "weight": 2
+    }
+  ],
+  "loot_tables_to_eject": [
+    {
+      "data": "minecraft:spawners/ominous/trial_chamber/consumables",
+      "weight": 1
+    }
+  ]
+}

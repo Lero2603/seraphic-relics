@@ -8,6 +8,7 @@
 		"ExampleMixin",
 		"ItemMixin",
 		"LivingEntityMixin",
+		"SnowAndFreezeFeatureMixin",
 		"TrialSpawnerMixin"
 	],
 	"injectors": {
